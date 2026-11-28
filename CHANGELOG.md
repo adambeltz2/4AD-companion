@@ -10,8 +10,9 @@ All notable changes to this project are logged here.
   (full square portrait above it), the marching-order illustration is a
   short banner instead of a 16:9 block, and the header and panel spacing
   are tighter on small screens. On phones the marching-order panel also
-  moves below the current phase, so "Roll for the Room" is visible on the
-  first screen.
+  moves below the current phase, and the room panel's button sits above its
+  reference table, so "Roll for the Room" is reachable without scrolling
+  past the art and the tables.
 
 ### Fixes
 - A party wiped outside combat (a trap, a failed sneak) left the run on a

@@ -15,10 +15,37 @@ function RoomDraw({ onRoomDrawn }) {
   }
 
   return (
-    <div className="fantasy-panel p-5 space-y-4">
+    <div className="fantasy-panel p-5 space-y-4 flex flex-col">
       <p className="leading-relaxed">
         A new door creaks open ahead. What lies beyond is decided here, not picked in advance.
       </p>
+      {/* The action sits second in the DOM so a phone reaches it before the
+          reference table; sm:order-4 restores the desktop reading order. */}
+      {roll == null ? (
+        <div className="flex justify-center sm:order-4">
+          <button
+            type="button"
+            onClick={draw}
+            className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-ink-700 hover:bg-parchment-200"
+          >
+            🎲 Roll for the Room
+          </button>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center gap-3 sm:order-4">
+          <p className="text-sm text-ink-600">
+            Rolled a <span className="font-heading text-ink-700">{roll}</span> —{' '}
+            {ROOM_TABLE.find((r) => r.roll === roll).label}.
+          </p>
+          <button
+            type="button"
+            onClick={enter}
+            className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-amber-700 !border-amber-600 hover:bg-parchment-200"
+          >
+            Enter the Room
+          </button>
+        </div>
+      )}
       <GuideNote title="The habit being taught">
         You never pick your next room — you roll one d6 and read the row. This table is six simplified entries written
         for practice, not the book's own: at your table, roll on the book's table and use this one to rehearse the
@@ -36,31 +63,6 @@ function RoomDraw({ onRoomDrawn }) {
           ))}
         </tbody>
       </table>
-      {roll == null ? (
-        <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={draw}
-            className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-ink-700 hover:bg-parchment-200"
-          >
-            🎲 Roll for the Room
-          </button>
-        </div>
-      ) : (
-        <div className="flex flex-col items-center gap-3">
-          <p className="text-sm text-ink-600">
-            Rolled a <span className="font-heading text-ink-700">{roll}</span> —{' '}
-            {ROOM_TABLE.find((r) => r.roll === roll).label}.
-          </p>
-          <button
-            type="button"
-            onClick={enter}
-            className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-amber-700 !border-amber-600 hover:bg-parchment-200"
-          >
-            Enter the Room
-          </button>
-        </div>
-      )}
     </div>
   )
 }
