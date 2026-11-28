@@ -19,6 +19,16 @@ All notable changes to this project are logged here.
   "Continue Deeper" button with nobody alive and no way forward. Non-combat
   room resolution now checks `isPartyDefeated` and lands on the game-over
   screen, which also shows the narration that did the killing.
+- The turn queue kept entries for actors that died before their turn, so a
+  goblin cut down by the Rogue's opening strike still showed a clickable
+  "Attacks" button that burned a click and advanced the round without
+  rolling. `finalizeStep` now drops any entry whose actor is no longer
+  alive (and `currentActor` skips one as a guard), so only the living are
+  offered a turn.
+- Replaced the defeat test that asserted on a hand-built wiped array with
+  one that actually plays the encounter out — a party on 1 HP each against a
+  troll it cannot kill — and asserts the run only ends when the last hero
+  falls.
 
 ### Artwork
 - Added woodcut illustrations under `public/images/`: one portrait per class

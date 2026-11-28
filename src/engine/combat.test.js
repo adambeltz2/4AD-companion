@@ -159,16 +159,82 @@ describe('resolveEnemyAttack', () => {
     expect(result.party.find((h) => h.id === 'warrior').hp).toBe(7)
   })
 
-  it('declares defeat once every hero has fallen', () => {
-    const party = makeParty().map((h) => (h.id === 'warrior' ? { ...h, hp: 1 } : h))
-    const enemies = [makeGoblin('A')]
-    const state = createEncounterState(party, enemies)
-    const result = resolveEnemyAttack({ state, party, enemies, enemyId: 'A', rng: () => 0.9 })
-    // only the Warrior is targeted here; defeat requires every hero down, so confirm the
-    // mechanism works by driving the Warrior himself to 0 and checking isPartyDefeated directly
-    const wiped = party.map((h) => ({ ...h, hp: 0 }))
-    expect(isPartyDefeated(wiped)).toBe(true)
-    expect(result.party.find((h) => h.id === 'warrior').hp).toBe(0)
+  it('declares defeat once the last hero has actually fallen', () => {
+    const enemies = [{ id: 'A', name: 'Troll', hp: 40, maxHp: 40, damage: 1, needsRoll: 4 }]
+    let party = makeParty().map((h) => ({ ...h, hp: 1 }))
+    let state = createEncounterState(party, enemies)
+
+    let guard = 0
+    while (!state.outcome && guard++ < 40) {
+      const actor = currentActor(state, party, enemies)
+      if (actor.kind === 'enemy') {
+        const result = resolveEnemyAttack({ state, party, enemies, enemyId: actor.entity.id, rng: () => 0.9 })
+        party = result.party
+        state = result.state
+      } else {
+        // The heroes swing and miss on purpose, so the fight cannot end in victory.
+        const result = resolveHeroAttack({ state, party, enemies, heroId: actor.entity.id, rng: () => 0 })
+        party = result.party
+        state = result.state
+      }
+    }
+
+    expect(party.every((h) => !isLiving(h))).toBe(true)
+    expect(state.outcome).toBe('defeat')
+  })
+})
+
+describe('turn queue', () => {
+  it('never hands a turn to an enemy killed earlier in the round', () => {
+    const party = makeParty()
+    const enemies = [makeGoblin('A', 2), makeGoblin('B', 3)]
+    const opening = resolveHeroAttack({
+      state: createEncounterState(party, enemies),
+      party,
+      enemies,
+      heroId: 'rogue',
+    })
+
+    // The Rogue's opening strike kills A before the enemies ever act.
+    expect(opening.enemies.find((e) => e.id === 'A').hp).toBe(0)
+    expect(opening.state.queue.map((e) => e.id)).not.toContain('A')
+
+    let state = opening.state
+    let currentParty = opening.party
+    let currentEnemies = opening.enemies
+    const acted = []
+
+    while (!state.outcome) {
+      const actor = currentActor(state, currentParty, currentEnemies)
+      if (!actor) break
+      expect(isLiving(actor.entity)).toBe(true)
+      acted.push(actor.entity.id)
+      if (actor.kind === 'hero') {
+        const result = resolveHeroAttack({
+          state,
+          party: currentParty,
+          enemies: currentEnemies,
+          heroId: actor.entity.id,
+          rng: () => 0,
+        })
+        state = result.state
+        currentParty = result.party
+        currentEnemies = result.enemies
+      } else {
+        const result = resolveEnemyAttack({
+          state,
+          party: currentParty,
+          enemies: currentEnemies,
+          enemyId: actor.entity.id,
+          rng: () => 0,
+        })
+        state = result.state
+        currentParty = result.party
+      }
+    }
+
+    expect(acted).not.toContain('A')
+    expect(acted).toContain('B')
   })
 })
 

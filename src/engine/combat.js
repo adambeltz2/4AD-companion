@@ -55,6 +55,15 @@ function buildQueue(party, enemies) {
   return [...heroEntries, ...enemyEntries]
 }
 
+function entryEntity(entry, party, enemies) {
+  return entry.kind === 'hero' ? party.find((h) => h.id === entry.id) : enemies.find((e) => e.id === entry.id)
+}
+
+function isEntryLiving(entry, party, enemies) {
+  const entity = entryEntity(entry, party, enemies)
+  return Boolean(entity) && isLiving(entity)
+}
+
 export function createEncounterState(party, enemies) {
   return {
     round: 1,
@@ -69,29 +78,36 @@ export function createEncounterState(party, enemies) {
 
 export function currentActor(state, party, enemies) {
   if (state.outcome) return null
-  const entry = state.queue[state.queueIndex]
-  if (!entry) return null
-  const entity = entry.kind === 'hero' ? party.find((h) => h.id === entry.id) : enemies.find((e) => e.id === entry.id)
-  return entity ? { kind: entry.kind, entity } : null
+  // Walk past anything no longer on its feet. finalizeStep prunes the queue, so
+  // this is a guard against a stale entry rather than the normal path.
+  for (let i = state.queueIndex; i < state.queue.length; i++) {
+    const entry = state.queue[i]
+    if (isEntryLiving(entry, party, enemies)) {
+      return { kind: entry.kind, entity: entryEntity(entry, party, enemies) }
+    }
+  }
+  return null
 }
 
 function finalizeStep(state, party, enemies, logLine, flagPatch) {
   const log = logLine ? [...state.log, logLine] : state.log
-  let queueIndex = state.queueIndex + 1
-  let round = state.round
-  let queue = state.queue
 
   let outcome = null
   if (isPartyDefeated(party)) outcome = 'defeat'
   else if (isEnemiesDefeated(enemies)) outcome = 'victory'
 
-  if (!outcome && queueIndex >= queue.length) {
+  // Only the entries after the one that just acted still owe a turn, and any
+  // actor that died in the meantime is dropped here: a defeated enemy must
+  // never come back as a clickable turn, and a fallen hero must never act.
+  let queue = state.queue.slice(state.queueIndex + 1).filter((entry) => isEntryLiving(entry, party, enemies))
+  let round = state.round
+
+  if (!outcome && queue.length === 0) {
     queue = buildQueue(party, enemies)
-    queueIndex = 0
     round += 1
   }
 
-  return { ...state, ...flagPatch, log, queueIndex, queue, round, outcome }
+  return { ...state, ...flagPatch, log, queue, queueIndex: 0, round, outcome }
 }
 
 function narrateHeroAction(hero, target, result) {

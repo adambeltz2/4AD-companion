@@ -32,7 +32,7 @@ There is currently **no character creation step** — the party is a fixed, bala
 | Wizard (Orin) | 4 | **Magic Missile** — auto-hits for 2 damage, 3 charges total (persists across the whole session); once spent, falls back to a weak needs-5+ melee strike for 1 damage. |
 
 ### Combat Resolution
-Every encounter builds a turn queue (Rogue, Warrior, Cleric, Wizard — living members only — then living enemies), and a UI click resolves exactly one queue entry via `resolveHeroAttack` / `resolveHeroHeal` / `resolveEnemyAttack`. A standard attack needs a **4+ on a d6** to hit. The queue rebuilds each round from whoever is still alive on both sides; the encounter ends the moment one side is fully defeated (checked after every single step, not just at round boundaries).
+Every encounter builds a turn queue (Rogue, Warrior, Cleric, Wizard — living members only — then living enemies), and a UI click resolves exactly one queue entry via `resolveHeroAttack` / `resolveHeroHeal` / `resolveEnemyAttack`. A standard attack needs a **4+ on a d6** to hit. The queue rebuilds each round from whoever is still alive on both sides, and `finalizeStep` drops any entry whose actor died before its turn, so a defeated enemy never gets a clickable turn; the encounter ends the moment one side is fully defeated (checked after every single step, not just at round boundaries).
 
 ### Current Status & Next Steps
 See `backlog.md` for the live prioritized list and `CHANGELOG.md` for history — both are the source of truth for what's done vs. planned, not this section.
