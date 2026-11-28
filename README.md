@@ -1,0 +1,62 @@
+# Four Against Darkness — Web Tutorial System
+
+A lightweight, purely client-side web app that acts as an interactive
+companion to the solo/co-op tabletop RPG **Four Against Darkness**. It
+pits a preset party of four against a procedural dungeon: every room is
+decided by a real d6 roll, and fights are resolved one real attack roll at
+a time — not a scripted "choose your own adventure" branch. It's a
+companion to the rulebook, not a replacement for it.
+
+Built for personal use, runs entirely in the browser (no backend/database).
+
+## Tech Stack
+- **React** — UI and party/combat state management
+- **Vite** — dev server and static build
+- **Tailwind CSS 4** — fantasy storybook styling, via `@tailwindcss/vite`
+
+## The Common Four
+A fixed, balanced starting party — no character creation step yet (see
+`backlog.md`):
+
+| Class | HP | Power |
+|---|---|---|
+| Warrior (Thane) | 8 | Shield Wall — draws enemy attacks while he's alive |
+| Cleric (Elara) | 6 | Lay on Hands — once per fight, heal 2 HP instead of attacking |
+| Rogue (Vex) | 5 | Ambush — always acts first; her opening strike always lands |
+| Wizard (Orin) | 4 | Magic Missile — auto-hits, 3 charges for the whole session |
+
+## How It Plays
+1. **Roll for the Room** — a d6 roll against a 6-entry room table decides
+   what's behind the next door (empty, locked door, sleeping beast,
+   goblin ambush, treasure, trap).
+2. **Resolve it** — some rooms resolve instantly (a trap roll, a Rogue
+   picking a lock); a goblin ambush or a sleeping beast you choose to
+   attack drops you into real combat.
+3. **Combat** — each living hero acts in turn (Rogue, Warrior, Cleric,
+   Wizard), rolling a real d6 (needs 4+) or using their class power;
+   surviving enemies then roll back against the party. Repeats until one
+   side is defeated.
+4. **Game over** — a full party wipe ends the run, with a one-click restart.
+
+## Getting Started
+```bash
+npm install
+npm run dev      # start the Vite dev server
+npm run build    # produce a static production build
+npm test         # run the Vitest unit tests
+```
+
+## Project Structure
+```
+src/
+  components/   # PartyPanel, RoomDraw, CombatView
+  engine/       # combat.js, rooms.js — pure, unit-tested game logic
+  data/         # classes.js, rooms.js, monsters.js
+```
+
+## Contributing / Development Workflow
+Development follows `CLAUDE.md`:
+- Work is tracked and prioritized in `backlog.md`.
+- New feature ideas, edge cases, or non-critical bugs found along the way
+  are logged in `backlog.md` rather than built ad hoc.
+- Each notable change gets an entry in `CHANGELOG.md`.

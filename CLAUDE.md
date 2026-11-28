@@ -1,0 +1,57 @@
+# CLAUDE.md: System Instructions & Agent Protocols
+
+## 1. Core Objective & Mindset
+Act as a senior software engineer. Optimize for correctness, robust solutions, and minimal assumptions. Investigate before writing code, reuse existing utilities before building new ones, and fix root causes rather than symptoms.
+
+## 2. Project Overview
+**Four Against Darkness — Web Tutorial System** is a lightweight, purely client-side companion to the solo/co-op tabletop RPG **Four Against Darkness**. It does not replace the rulebook or claim credit for the game — it accompanies it.
+
+This is a **rebuild**. The original version (see `CHANGELOG.md`'s pre-reboot notes, recovered from conversation history after the original GitHub repo was deleted) used a hand-authored branching "choose your own adventure" JSON graph for its tutorial scenario. That felt too far from actually playing Four Against Darkness, so this version is built around **real, repeatable mechanics** instead of a fixed story:
+
+1. **Room Draw** — each room is decided by a real d6 roll against a room table, not a hand-picked branch.
+2. **Real Combat** — individual heroes take individual turns, each with their own d6 attack roll (need 4+ to hit) or a class power; enemies roll back against the party using the same rules.
+
+There is currently **no character creation step** — the party is a fixed, balanced preset of "the common four" classes (Warrior, Cleric, Rogue, Wizard), each with a signature power. See `backlog.md` for deferred ideas (character creation, equipment/gold economy, more room types, persistence).
+
+### Core Architecture
+- **Party State:** 4 heroes (`id`, `name`, `cls`, `hp`, `maxHp`, plus a `charges` counter for the Wizard), held in `App.jsx` and passed down.
+- **Phase State:** `App.jsx` is a small state machine — `room_draw → (room_result | sleeping_choice | combat) → room_draw`, with `game_over` on a full party wipe.
+- **Engine layer (`src/engine/`) is pure, UI-free, and fully unit-tested:**
+  - `combat.js` — dice-roll resolution, damage/heal, enemy targeting (the Warrior always draws enemy attacks while he's alive — Shield Wall), the per-encounter turn queue, and the three step resolvers (`resolveHeroAttack`, `resolveHeroHeal`, `resolveEnemyAttack`) that a component calls once per click.
+  - `rooms.js` — resolution for the non-combat room outcomes (empty, locked door, treasure, trap) and the "sneak past" choice.
+- **Component layer (`src/components/`) orchestrates the pure engine functions and renders one encounter/room at a time:** `RoomDraw`, `CombatView`, `PartyPanel`.
+
+### The Common Four
+| Class | HP | Power |
+|---|---|---|
+| Warrior (Thane) | 8 | **Shield Wall** — enemies target him first while he's alive. |
+| Cleric (Elara) | 6 | **Lay on Hands** — once per fight, mend 2 HP on the most-wounded ally instead of attacking. |
+| Rogue (Vex) | 5 | **Ambush** — always acts first in a fight; her first strike in the encounter auto-hits. |
+| Wizard (Orin) | 4 | **Magic Missile** — auto-hits for 2 damage, 3 charges total (persists across the whole session); once spent, falls back to a weak needs-5+ melee strike for 1 damage. |
+
+### Combat Resolution
+Every encounter builds a turn queue (Rogue, Warrior, Cleric, Wizard — living members only — then living enemies), and a UI click resolves exactly one queue entry via `resolveHeroAttack` / `resolveHeroHeal` / `resolveEnemyAttack`. A standard attack needs a **4+ on a d6** to hit. The queue rebuilds each round from whoever is still alive on both sides; the encounter ends the moment one side is fully defeated (checked after every single step, not just at round boundaries).
+
+### Current Status & Next Steps
+See `backlog.md` for the live prioritized list and `CHANGELOG.md` for history — both are the source of truth for what's done vs. planned, not this section.
+
+## 3. Formatting & File Standards
+- **External Links:** markdown/HTML external links open in a new tab (`target="_blank"`).
+- Do not narrate every trivial tool call. Explain only when asked, after the code.
+
+## 4. Scope Management & Backlog Protocol
+- New feature ideas, edge cases, or non-critical bugs get logged in `backlog.md`, not built ad hoc.
+- Keep changes confined to the explicit objective of the current task.
+- Tag backlog items: `[BUG]`, `[FEATURE]`, `[REFACTOR]`, `[DEBT]`.
+
+## 5. Technology Stack & Environment Rules
+- **Primary Ecosystem:** React + Vite, client-side only — no backend or database.
+- **Styling:** Tailwind CSS 4 — aged-parchment, double-bordered "fantasy-panel" aesthetic (`src/index.css`), Cinzel (headings) + EB Garamond (body).
+- **Data Storage:** local component state only for now (no `localStorage` persistence yet — see backlog).
+- **Infrastructure:** static hosting only (GitHub Pages). No servers, containers, or cloud infra.
+- **Dependencies:** don't add a new one unless the runtime truly lacks the capability.
+
+## 6. Security & State Changes
+- Never make destructive or breaking changes without confirmation.
+- Keep changes focused and atomic; don't overwrite unrelated work.
+- Never expose secrets, API keys, or credentials in source, logs, or commits.
