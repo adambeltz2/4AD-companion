@@ -12,7 +12,6 @@ import { resolveSimpleRoom, resolveSneakPast } from './engine/rooms.js'
 import { isLiving, isPartyDefeated } from './engine/combat.js'
 
 const PHASES = {
-  INTRO: 'intro',
   ROOM_DRAW: 'room_draw',
   ROOM_RESULT: 'room_result',
   SLEEPING_CHOICE: 'sleeping_choice',
@@ -22,7 +21,13 @@ const PHASES = {
 
 function App() {
   const [party, setParty] = useState(() => createStartingParty())
-  const [phase, setPhase] = useState(PHASES.INTRO)
+  const [phase, setPhase] = useState(PHASES.ROOM_DRAW)
+  // The primer opens before the first room and can be reopened from the
+  // status bar: 'initial' | 'reopen' | null. It is a flag rather than a phase
+  // so the run stays mounted behind it — mid-fight, the encounter's damage
+  // lives in CombatView, and unmounting it would hand the enemies their
+  // hit points back.
+  const [primer, setPrimer] = useState('initial')
   const [combatEnemies, setCombatEnemies] = useState(null)
   const [narration, setNarration] = useState('')
   const [guide, setGuide] = useState('')
@@ -37,8 +42,8 @@ function App() {
     setPhase(isPartyDefeated(nextParty) ? PHASES.GAME_OVER : PHASES.ROOM_RESULT)
   }
 
-  function startRun() {
-    setPhase(PHASES.ROOM_DRAW)
+  function closePrimer() {
+    setPrimer(null)
   }
 
   function handleRoomDrawn(room) {
@@ -91,6 +96,7 @@ function App() {
     setNarration('')
     setGuide('')
     setRoomsCleared(0)
+    setPrimer(null)
     setPhase(PHASES.ROOM_DRAW)
   }
 
@@ -114,95 +120,108 @@ function App() {
       </header>
 
       <main className="px-4 sm:px-6 pb-10 max-w-3xl mx-auto flex flex-col space-y-3 sm:space-y-6">
-        <div className="flex items-center justify-between text-sm text-ink-500">
+        <div className="flex items-center justify-between gap-3 text-sm text-ink-500">
           <span>
             Rooms Explored: <span className="tabular-nums font-semibold text-ink-700">{roomsCleared}</span>
           </span>
-        </div>
-
-        <PartyPanel party={party} />
-
-        {/* Reference art, so on a phone it sits after the current phase: the next
-            action stays reachable instead of being pushed off the first screen. */}
-        <div className="order-last sm:order-none">
-          <MarchingOrder />
-        </div>
-
-        {phase === PHASES.INTRO && <Intro onBegin={startRun} />}
-
-        {phase === PHASES.ROOM_DRAW && !partyWiped && <RoomDraw onRoomDrawn={handleRoomDrawn} />}
-
-        {phase === PHASES.ROOM_RESULT && (
-          <div className="fantasy-panel p-5 space-y-4">
-            <p className="leading-relaxed">{narration}</p>
-            {guide && <GuideNote>{guide}</GuideNote>}
-            <div className="flex justify-center">
-              <button
-                type="button"
-                onClick={finishRoom}
-                className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-ink-700 hover:bg-parchment-200"
-              >
-                Continue Deeper
-              </button>
-            </div>
-          </div>
-        )}
-
-        {phase === PHASES.SLEEPING_CHOICE && (
-          <div className="fantasy-panel p-5 space-y-4">
-            <p className="leading-relaxed">
-              A lone goblin dozes against the far wall, unaware you're there. You could slip past, or strike while it
-              sleeps.
-            </p>
-            {guide && <GuideNote>{guide}</GuideNote>}
-            <div className="flex justify-center gap-3">
-              <button
-                type="button"
-                onClick={handleSneakPast}
-                className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-ink-700 hover:bg-parchment-200"
-              >
-                Sneak Past
-              </button>
-              <button
-                type="button"
-                onClick={handleAttackSleeper}
-                className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-amber-700 !border-amber-600 hover:bg-parchment-200"
-              >
-                Attack It
-              </button>
-            </div>
-          </div>
-        )}
-
-        {phase === PHASES.COMBAT && combatEnemies && (
-          <CombatView
-            party={party}
-            enemies={combatEnemies}
-            onPartyChange={setParty}
-            onResolved={handleCombatResolved}
-          />
-        )}
-
-        {phase === PHASES.GAME_OVER && (
-          <div className="fantasy-panel p-6 text-center space-y-4">
-            <h2 className="font-heading text-xl text-seal">The Party Has Fallen</h2>
-            {narration && <p className="text-ink-600">{narration}</p>}
-            <p className="text-ink-600">
-              Four Against Darkness is unforgiving that way — but every defeat is a lesson for the next attempt.
-            </p>
-            <GuideNote>
-              A wipe ends the run, not the campaign — a fallen party is simply the end of that expedition. Note what
-              killed you; the next party is how you spend the lesson.
-            </GuideNote>
+          {!primer && (
             <button
               type="button"
-              onClick={restart}
-              className="px-5 py-2 fantasy-panel font-heading tracking-wide text-ink-700 hover:bg-parchment-200"
+              onClick={() => setPrimer('reopen')}
+              className="font-heading text-xs tracking-widest uppercase underline decoration-dotted underline-offset-4 hover:text-ink-700"
             >
-              ↺ Restart
+              How this works
             </button>
+          )}
+        </div>
+
+        {primer && <Intro onBegin={closePrimer} reopened={primer === 'reopen'} />}
+
+        {/* Hidden, not unmounted: the primer can be reopened at any point in the
+            run, and a combat's hit points are state inside CombatView. */}
+        <div className={primer ? 'hidden' : 'space-y-3 sm:space-y-6'}>
+          <PartyPanel party={party} />
+
+          {/* Reference art, so on a phone it sits after the current phase: the next
+              action stays reachable instead of being pushed off the first screen. */}
+          <div className="order-last sm:order-none">
+            <MarchingOrder />
           </div>
-        )}
+
+          {phase === PHASES.ROOM_DRAW && !partyWiped && <RoomDraw onRoomDrawn={handleRoomDrawn} />}
+
+          {phase === PHASES.ROOM_RESULT && (
+            <div className="fantasy-panel p-5 space-y-4">
+              <p className="leading-relaxed">{narration}</p>
+              {guide && <GuideNote>{guide}</GuideNote>}
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={finishRoom}
+                  className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-ink-700 hover:bg-parchment-200"
+                >
+                  Continue Deeper
+                </button>
+              </div>
+            </div>
+          )}
+
+          {phase === PHASES.SLEEPING_CHOICE && (
+            <div className="fantasy-panel p-5 space-y-4">
+              <p className="leading-relaxed">
+                A lone goblin dozes against the far wall, unaware you're there. You could slip past, or strike while it
+                sleeps.
+              </p>
+              {guide && <GuideNote>{guide}</GuideNote>}
+              <div className="flex justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleSneakPast}
+                  className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-ink-700 hover:bg-parchment-200"
+                >
+                  Sneak Past
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAttackSleeper}
+                  className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-amber-700 !border-amber-600 hover:bg-parchment-200"
+                >
+                  Attack It
+                </button>
+              </div>
+            </div>
+          )}
+
+          {phase === PHASES.COMBAT && combatEnemies && (
+            <CombatView
+              party={party}
+              enemies={combatEnemies}
+              onPartyChange={setParty}
+              onResolved={handleCombatResolved}
+            />
+          )}
+
+          {phase === PHASES.GAME_OVER && (
+            <div className="fantasy-panel p-6 text-center space-y-4">
+              <h2 className="font-heading text-xl text-seal">The Party Has Fallen</h2>
+              {narration && <p className="text-ink-600">{narration}</p>}
+              <p className="text-ink-600">
+                Four Against Darkness is unforgiving that way — but every defeat is a lesson for the next attempt.
+              </p>
+              <GuideNote>
+                A wipe ends the run, not the campaign — a fallen party is simply the end of that expedition. Note what
+                killed you; the next party is how you spend the lesson.
+              </GuideNote>
+              <button
+                type="button"
+                onClick={restart}
+                className="px-5 py-2 fantasy-panel font-heading tracking-wide text-ink-700 hover:bg-parchment-200"
+              >
+                ↺ Restart
+              </button>
+            </div>
+          )}
+        </div>
       </main>
     </div>
   )

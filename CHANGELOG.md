@@ -12,10 +12,15 @@ the work splits between the app and the book — the app rehearses the roll →
 read → record rhythm, while the book owns the real tables, monster stats,
 treasure and advancement. It closes on the rule that matters: if the two
 disagree, the book wins.
-- Added `src/components/Intro.jsx` and `src/data/intro.js`; `App.jsx` gained an
-`intro` phase ahead of `room_draw`, so the primer shows before the first draw
-and on every reload (there is no session persistence yet), but not when a
-player restarts after a wipe.
+- Added `src/components/Intro.jsx` and `src/data/intro.js`; `App.jsx` now opens
+on the primer ahead of `room_draw`, so it shows before the first draw and on
+every reload (there is no session persistence yet), but not when a player
+restarts after a wipe.
+- Added a small **How this works** link to the run's status bar, so the primer
+can be reopened at any point after setting out. Opening it hides the run rather
+than unmounting it — a fight's damage lives in `CombatView`, so unmounting
+would hand the enemies their hit points back — and the panel's button reads
+"Back to the Run" instead of "Set Out" when it was opened that way.
 
 ### Mobile Layout
 - Squeezed the new artwork so it no longer buries the next action on a phone:

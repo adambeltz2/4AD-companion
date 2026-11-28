@@ -4,9 +4,11 @@ import { INTRO_CLOSING, INTRO_SECTIONS } from '../data/intro.js'
 /**
  * Pre-run primer. Shown before the first room so the player knows what to have
  * on the table, why this party looks the way it does, and which half of the job
- * belongs to the book rather than the app.
+ * belongs to the book rather than the app. It can be reopened mid-run from the
+ * run's "How this works" link, which is the only difference `reopened` marks:
+ * the same panel, closing back to the run instead of setting out.
  */
-function Intro({ onBegin }) {
+function Intro({ onBegin, reopened = false }) {
   return (
     <div className="fantasy-panel p-5 sm:p-6 space-y-5">
       <div className="space-y-2">
@@ -41,7 +43,7 @@ function Intro({ onBegin }) {
           onClick={onBegin}
           className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-amber-700 !border-amber-600 hover:bg-parchment-200"
         >
-          ⚔ Set Out
+          {reopened ? '← Back to the Run' : '⚔ Set Out'}
         </button>
       </div>
     </div>
