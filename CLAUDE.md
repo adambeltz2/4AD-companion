@@ -15,7 +15,7 @@ There is currently **no character creation step** — the party is a fixed, bala
 
 ### Core Architecture
 - **Party State:** 4 heroes (`id`, `name`, `cls`, `hp`, `maxHp`, plus a `charges` counter for the Wizard), held in `App.jsx` and passed down.
-- **Phase State:** `App.jsx` is a small state machine — `room_draw → (room_result | sleeping_choice | combat) → room_draw`, with `game_over` on a full party wipe.
+- **Phase State:** `App.jsx` is a small state machine — `room_draw → (room_result | sleeping_choice | combat) → room_draw`, with `game_over` on a full party wipe. `intro` is the pre-run primer (`Intro.jsx`, copy in `src/data/intro.js`) covering table setup, why this party and its marching order, and how the book and the app divide the work; a wipe-to-restart skips it.
 - **Engine layer (`src/engine/`) is pure, UI-free, and fully unit-tested:**
   - `combat.js` — dice-roll resolution, damage/heal, enemy targeting (the Warrior always draws enemy attacks while he's alive — Shield Wall), the per-encounter turn queue, and the three step resolvers (`resolveHeroAttack`, `resolveHeroHeal`, `resolveEnemyAttack`) that a component calls once per click.
   - `rooms.js` — resolution for the non-combat room outcomes (empty, locked door, treasure, trap) and the "sneak past" choice.

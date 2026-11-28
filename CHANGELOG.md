@@ -4,6 +4,19 @@ All notable changes to this project are logged here.
 
 ## [Unreleased]
 
+### Onboarding
+- The run now opens on a primer instead of the first room: what to have on the
+table (book, d6, pencil, map paper, a sheet per hero, solo-or-co-op), why the
+preset party is these four classes and why Orin marches at the back, and how
+the work splits between the app and the book — the app rehearses the roll →
+read → record rhythm, while the book owns the real tables, monster stats,
+treasure and advancement. It closes on the rule that matters: if the two
+disagree, the book wins.
+- Added `src/components/Intro.jsx` and `src/data/intro.js`; `App.jsx` gained an
+`intro` phase ahead of `room_draw`, so the primer shows before the first draw
+and on every reload (there is no session persistence yet), but not when a
+player restarts after a wipe.
+
 ### Mobile Layout
 - Squeezed the new artwork so it no longer buries the next action on a phone:
   party portraits are a small inline thumbnail below the `sm` breakpoint

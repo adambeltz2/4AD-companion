@@ -4,6 +4,7 @@ import RoomDraw from './components/RoomDraw.jsx'
 import CombatView from './components/CombatView.jsx'
 import GuideNote from './components/GuideNote.jsx'
 import MarchingOrder from './components/MarchingOrder.jsx'
+import Intro from './components/Intro.jsx'
 import { createStartingParty } from './data/classes.js'
 import { SNEAK_GUIDE } from './data/rooms.js'
 import { goblinAmbushEncounter, sleepingGoblinEncounter } from './data/monsters.js'
@@ -11,6 +12,7 @@ import { resolveSimpleRoom, resolveSneakPast } from './engine/rooms.js'
 import { isLiving, isPartyDefeated } from './engine/combat.js'
 
 const PHASES = {
+  INTRO: 'intro',
   ROOM_DRAW: 'room_draw',
   ROOM_RESULT: 'room_result',
   SLEEPING_CHOICE: 'sleeping_choice',
@@ -20,7 +22,7 @@ const PHASES = {
 
 function App() {
   const [party, setParty] = useState(() => createStartingParty())
-  const [phase, setPhase] = useState(PHASES.ROOM_DRAW)
+  const [phase, setPhase] = useState(PHASES.INTRO)
   const [combatEnemies, setCombatEnemies] = useState(null)
   const [narration, setNarration] = useState('')
   const [guide, setGuide] = useState('')
@@ -33,6 +35,10 @@ function App() {
     setParty(nextParty)
     setNarration(narrationText)
     setPhase(isPartyDefeated(nextParty) ? PHASES.GAME_OVER : PHASES.ROOM_RESULT)
+  }
+
+  function startRun() {
+    setPhase(PHASES.ROOM_DRAW)
   }
 
   function handleRoomDrawn(room) {
@@ -121,6 +127,8 @@ function App() {
         <div className="order-last sm:order-none">
           <MarchingOrder />
         </div>
+
+        {phase === PHASES.INTRO && <Intro onBegin={startRun} />}
 
         {phase === PHASES.ROOM_DRAW && !partyWiped && <RoomDraw onRoomDrawn={handleRoomDrawn} />}
 
