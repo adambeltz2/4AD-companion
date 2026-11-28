@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ROOM_TABLE } from '../data/rooms.js'
 import { rollD6 } from '../utils/dice.js'
+import GuideNote from './GuideNote.jsx'
 
 function RoomDraw({ onRoomDrawn }) {
   const [roll, setRoll] = useState(null)
@@ -18,6 +19,11 @@ function RoomDraw({ onRoomDrawn }) {
       <p className="leading-relaxed">
         A new door creaks open ahead. What lies beyond is decided here, not picked in advance.
       </p>
+      <GuideNote title="The habit being taught">
+        You never pick your next room — you roll one d6 and read the row. This table is six simplified entries written
+        for practice, not the book's own: at your table, roll on the book's table and use this one to rehearse the
+        rhythm, which is always roll once, read the row, accept what it says.
+      </GuideNote>
       <table className="w-full text-sm">
         <tbody>
           {ROOM_TABLE.map((r) => (

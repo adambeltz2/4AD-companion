@@ -19,7 +19,9 @@ There is currently **no character creation step** — the party is a fixed, bala
 - **Engine layer (`src/engine/`) is pure, UI-free, and fully unit-tested:**
   - `combat.js` — dice-roll resolution, damage/heal, enemy targeting (the Warrior always draws enemy attacks while he's alive — Shield Wall), the per-encounter turn queue, and the three step resolvers (`resolveHeroAttack`, `resolveHeroHeal`, `resolveEnemyAttack`) that a component calls once per click.
   - `rooms.js` — resolution for the non-combat room outcomes (empty, locked door, treasure, trap) and the "sneak past" choice.
-- **Component layer (`src/components/`) orchestrates the pure engine functions and renders one encounter/room at a time:** `RoomDraw`, `CombatView`, `PartyPanel`.
+- **Component layer (`src/components/`) orchestrates the pure engine functions and renders one encounter/room at a time:** `RoomDraw`, `CombatView`, `PartyPanel`, and `GuideNote` — the teaching callout every phase renders, because the app is a rehearsal space beside the book, not a replacement for it. Each room's copy and its teaching note live together in `src/data/rooms.js` (`teaches`).
+- **Teaching content is ours, not the book's.** The room table and monster stats are deliberately simplified stand-ins. Never copy the rulebook's own tables or stat blocks into this app.
+- **Assets:** illustrations live in `public/images/` and are referenced as `${import.meta.env.BASE_URL}images/<file>`. The app ships under the `/4AD-companion/` Pages base, so a bare `/images/...` path silently breaks in production.
 
 ### The Common Four
 | Class | HP | Power |

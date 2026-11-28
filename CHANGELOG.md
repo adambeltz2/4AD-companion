@@ -4,6 +4,55 @@ All notable changes to this project are logged here.
 
 ## [Unreleased]
 
+### Mobile Layout
+- Squeezed the new artwork so it no longer buries the next action on a phone:
+  party portraits are a small inline thumbnail below the `sm` breakpoint
+  (full square portrait above it), the marching-order illustration is a
+  short banner instead of a 16:9 block, and the header and panel spacing
+  are tighter on small screens. On phones the marching-order panel also
+  moves below the current phase, so "Roll for the Room" is visible on the
+  first screen.
+
+### Fixes
+- A party wiped outside combat (a trap, a failed sneak) left the run on a
+  "Continue Deeper" button with nobody alive and no way forward. Non-combat
+  room resolution now checks `isPartyDefeated` and lands on the game-over
+  screen, which also shows the narration that did the killing.
+
+### Artwork
+- Added woodcut illustrations under `public/images/`: one portrait per class
+  (rendered on the party cards), a goblin portrait (rendered on the enemy
+  cards during combat), and a wide marching-order illustration. The hero and
+  monster portraits are decorative (`alt=""`) because the name sits beside
+  them; the marching-order image carries a descriptive alt.
+- Added `src/components/MarchingOrder.jsx` — the illustration, the four-step
+  order (Vex scouting, Thane in the fighting rank, Elara in the middle, Orin
+  at the rear) and a `GuideNote` on why the order is a live decision rather
+  than a formality.
+- Every image URL resolves through `import.meta.env.BASE_URL`, so assets
+  work under the `/4AD-companion/` GitHub Pages base instead of breaking on a
+  bare `/images/...` path.
+
+### Teaching Notes
+- Reframed the app around its actual purpose — a learning tool that
+  accompanies a playthrough rather than a replacement for the book. Every
+  phase now renders a "Rule behind it" callout (`src/components/GuideNote.jsx`)
+  explaining the mechanic being rehearsed: roll-then-read room draws, when a
+  class power replaces a d6, Shield Wall drawing enemy attacks, the cost of
+  spending Magic Missile charges, and what belongs on the player's sheet.
+- Moved the per-room explanation onto the data (`teaches` in
+  `src/data/rooms.js`, plus the sneak-past note) so a room's copy and its
+  teaching note stay in sync in one place.
+- Added a header line and a README section stating plainly that the practice
+  table and monster stats are simplified stand-ins, not the book's tables.
+
+### Deployment
+- Added a GitHub Pages workflow (`.github/workflows/deploy.yml`) that installs
+  from the lockfile, runs the Vitest suite, builds with `vite build`, and
+  publishes `dist/`. Pages had been pointed at the source branch, which served
+  unbundled JSX through `index.html` and rendered a blank page; it now needs
+  its source set to "GitHub Actions".
+
 ### Project Reboot — Real-Combat Rebuild
 The original GitHub repository was deleted (confirmed via a 404 from the
 GitHub API on the repo itself, and an empty local checkout) and was not

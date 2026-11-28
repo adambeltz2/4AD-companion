@@ -9,6 +9,18 @@ companion to the rulebook, not a replacement for it.
 
 Built for personal use, runs entirely in the browser (no backend/database).
 
+## Learning Tool, Not a Rulebook
+This is a rehearsal space for the dice flow, meant to sit open beside your
+copy of Four Against Darkness — not in place of it. Every screen carries a
+short "Rule behind it" note explaining what the step is teaching: why the
+room is rolled rather than chosen, when a class power replaces a dice roll,
+why the Warrior soaks enemy attacks, and which result belongs on your sheet.
+
+The six-entry room table and the goblin stat block here are deliberate
+simplified stand-ins, not the book's own tables, so the app can never become
+a substitute for the real thing. At your table, roll on the book's tables and
+use this to practise the procedure and check your arithmetic.
+
 ## Tech Stack
 - **React** — UI and party/combat state management
 - **Vite** — dev server and static build
@@ -49,9 +61,11 @@ npm test         # run the Vitest unit tests
 ## Project Structure
 ```
 src/
-  components/   # PartyPanel, RoomDraw, CombatView
+  components/   # PartyPanel, RoomDraw, CombatView, GuideNote, MarchingOrder
   engine/       # combat.js, rooms.js — pure, unit-tested game logic
   data/         # classes.js, rooms.js, monsters.js
+public/
+  images/       # woodcut portraits and the marching-order illustration
 ```
 
 ## Contributing / Development Workflow

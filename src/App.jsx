@@ -2,10 +2,13 @@ import { useState } from 'react'
 import PartyPanel from './components/PartyPanel.jsx'
 import RoomDraw from './components/RoomDraw.jsx'
 import CombatView from './components/CombatView.jsx'
+import GuideNote from './components/GuideNote.jsx'
+import MarchingOrder from './components/MarchingOrder.jsx'
 import { createStartingParty } from './data/classes.js'
+import { SNEAK_GUIDE } from './data/rooms.js'
 import { goblinAmbushEncounter, sleepingGoblinEncounter } from './data/monsters.js'
 import { resolveSimpleRoom, resolveSneakPast } from './engine/rooms.js'
-import { isLiving } from './engine/combat.js'
+import { isLiving, isPartyDefeated } from './engine/combat.js'
 
 const PHASES = {
   ROOM_DRAW: 'room_draw',
@@ -20,9 +23,20 @@ function App() {
   const [phase, setPhase] = useState(PHASES.ROOM_DRAW)
   const [combatEnemies, setCombatEnemies] = useState(null)
   const [narration, setNarration] = useState('')
+  const [guide, setGuide] = useState('')
   const [roomsCleared, setRoomsCleared] = useState(0)
 
+  // A room can kill the party outside combat (a trap, a failed sneak). Without
+  // this check the run would sit on a "Continue Deeper" button with every hero
+  // down, so every non-combat resolution lands on the game-over screen instead.
+  function settleRoomResult(nextParty, narrationText) {
+    setParty(nextParty)
+    setNarration(narrationText)
+    setPhase(isPartyDefeated(nextParty) ? PHASES.GAME_OVER : PHASES.ROOM_RESULT)
+  }
+
   function handleRoomDrawn(room) {
+    setGuide(room.teaches ?? '')
     if (room.type === 'ambush') {
       setCombatEnemies(goblinAmbushEncounter())
       setPhase(PHASES.COMBAT)
@@ -30,17 +44,14 @@ function App() {
       setPhase(PHASES.SLEEPING_CHOICE)
     } else {
       const result = resolveSimpleRoom(room, party)
-      setParty(result.party)
-      setNarration(result.narration)
-      setPhase(PHASES.ROOM_RESULT)
+      settleRoomResult(result.party, result.narration)
     }
   }
 
   function handleSneakPast() {
     const result = resolveSneakPast(party)
-    setParty(result.party)
-    setNarration(result.narration)
-    setPhase(PHASES.ROOM_RESULT)
+    setGuide(SNEAK_GUIDE)
+    settleRoomResult(result.party, result.narration)
   }
 
   function handleAttackSleeper() {
@@ -49,8 +60,13 @@ function App() {
   }
 
   function finishRoom() {
+    if (isPartyDefeated(party)) {
+      setPhase(PHASES.GAME_OVER)
+      return
+    }
     setRoomsCleared((n) => n + 1)
     setNarration('')
+    setGuide('')
     setCombatEnemies(null)
     setPhase(PHASES.ROOM_DRAW)
   }
@@ -67,6 +83,7 @@ function App() {
     setParty(createStartingParty())
     setCombatEnemies(null)
     setNarration('')
+    setGuide('')
     setRoomsCleared(0)
     setPhase(PHASES.ROOM_DRAW)
   }
@@ -75,15 +92,22 @@ function App() {
 
   return (
     <div className="min-h-screen parchment-bg text-ink-700 font-serif">
-      <header className="px-6 pt-8 pb-5 text-center">
-        <h1 className="font-heading text-2xl md:text-3xl tracking-wide text-ink-700">Four Against Darkness</h1>
-        <p className="mt-1 italic text-ink-500">A Web Companion for the Tabletop Adventure</p>
-        <div className="fantasy-divider mt-5 max-w-md mx-auto" role="presentation">
+      <header className="px-4 pt-4 pb-3 text-center sm:px-6 sm:pt-8 sm:pb-5">
+        <h1 className="font-heading text-xl sm:text-2xl md:text-3xl tracking-wide text-ink-700">
+          Four Against Darkness
+        </h1>
+        <p className="mt-0.5 sm:mt-1 text-sm sm:text-base italic text-ink-500">
+          A Web Companion for the Tabletop Adventure
+        </p>
+        <div className="fantasy-divider mt-3 sm:mt-5 max-w-md mx-auto hidden sm:block" role="presentation">
           <span className="fantasy-divider-mark">⚜</span>
         </div>
+        <p className="mt-2 sm:mt-4 text-xs italic text-ink-400">
+          A practice dungeon for rehearsing the dice flow — keep your own copy of the book open at the table.
+        </p>
       </header>
 
-      <main className="px-6 pb-10 max-w-3xl mx-auto space-y-6">
+      <main className="px-4 sm:px-6 pb-10 max-w-3xl mx-auto flex flex-col space-y-3 sm:space-y-6">
         <div className="flex items-center justify-between text-sm text-ink-500">
           <span>
             Rooms Explored: <span className="tabular-nums font-semibold text-ink-700">{roomsCleared}</span>
@@ -92,11 +116,18 @@ function App() {
 
         <PartyPanel party={party} />
 
+        {/* Reference art, so on a phone it sits after the current phase: the next
+            action stays reachable instead of being pushed off the first screen. */}
+        <div className="order-last sm:order-none">
+          <MarchingOrder />
+        </div>
+
         {phase === PHASES.ROOM_DRAW && !partyWiped && <RoomDraw onRoomDrawn={handleRoomDrawn} />}
 
         {phase === PHASES.ROOM_RESULT && (
           <div className="fantasy-panel p-5 space-y-4">
             <p className="leading-relaxed">{narration}</p>
+            {guide && <GuideNote>{guide}</GuideNote>}
             <div className="flex justify-center">
               <button
                 type="button"
@@ -115,6 +146,7 @@ function App() {
               A lone goblin dozes against the far wall, unaware you're there. You could slip past, or strike while it
               sleeps.
             </p>
+            {guide && <GuideNote>{guide}</GuideNote>}
             <div className="flex justify-center gap-3">
               <button
                 type="button"
@@ -146,9 +178,14 @@ function App() {
         {phase === PHASES.GAME_OVER && (
           <div className="fantasy-panel p-6 text-center space-y-4">
             <h2 className="font-heading text-xl text-seal">The Party Has Fallen</h2>
+            {narration && <p className="text-ink-600">{narration}</p>}
             <p className="text-ink-600">
               Four Against Darkness is unforgiving that way — but every defeat is a lesson for the next attempt.
             </p>
+            <GuideNote>
+              A wipe ends the run, not the campaign — a fallen party is simply the end of that expedition. Note what
+              killed you; the next party is how you spend the lesson.
+            </GuideNote>
             <button
               type="button"
               onClick={restart}

@@ -14,11 +14,6 @@
 - [FEATURE] More room types and monster variety — currently only goblins,
   and only 2 of the 6 room-table entries can trigger combat. Affected
   files: `src/data/monsters.js`, `src/data/rooms.js`.
-- [FEATURE] Guide-heavy rules teaching — the original version had a
-  `GuideNote` callout explaining the real FAD mechanic behind every step,
-  written to assume zero prior tabletop/dice-game knowledge. Worth
-  reintroducing once the new real-combat loop settles, since the mechanics
-  are now closer to the actual rulebook and easier to explain accurately.
 - [DEBT] No automated browser/E2E tests yet — verification so far has been
   Vitest (engine logic) plus manual Playwright smoke runs during
   development, not a committed test suite.
