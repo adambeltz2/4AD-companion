@@ -9,6 +9,8 @@ companion to the rulebook, not a replacement for it.
 
 Built for personal use, runs entirely in the browser (no backend/database).
 
+**[Play the live app →](https://adambeltz2.github.io/4AD-companion/)**
+
 ## Learning Tool, Not a Rulebook
 This is a rehearsal space for the dice flow, meant to sit open beside your
 copy of Four Against Darkness — not in place of it. Every screen carries a
