@@ -1,6 +1,4 @@
-import { useState } from 'react'
 import {
-  createEncounterState,
   currentActor,
   isLiving,
   resolveEnemyAttack,
@@ -31,30 +29,33 @@ function guideFor(actor, isFirstAction, canHeal) {
   return "One hero, one action, one d6: 4+ hits for 2 damage — a coin flip. Your book lists each monster's own numbers; the rhythm never changes — roll, compare, record."
 }
 
-function CombatView({ party, enemies: initialEnemies, onPartyChange, onResolved }) {
-  const [enemies, setEnemies] = useState(initialEnemies)
-  const [combat, setCombat] = useState(() => createEncounterState(party, initialEnemies))
-
+/**
+ * The fight is owned by App (`encounter` = { enemies, state } from the engine)
+ * so the run can be saved and resumed mid-round; this panel only renders it and
+ * reports each resolved step back up.
+ */
+function CombatView({ party, encounter, onPartyChange, onEncounterChange, onResolved }) {
+  const { enemies, state: combat } = encounter
   const actor = currentActor(combat, party, enemies)
   const isFirstAction = !combat.ambushUsed && combat.queueIndex === 0
 
+  // Damage lands on both sides of the fight, so a step reports both halves: the
+  // encounter keeps the enemy hit points and the queue, the party keeps its own.
+  function apply({ state, enemies: nextEnemies = enemies, party: nextParty = party }) {
+    onEncounterChange({ enemies: nextEnemies, state })
+    onPartyChange(nextParty)
+  }
+
   function handleAttack() {
-    const result = resolveHeroAttack({ state: combat, party, enemies, heroId: actor.entity.id })
-    setCombat(result.state)
-    setEnemies(result.enemies)
-    onPartyChange(result.party)
+    apply(resolveHeroAttack({ state: combat, party, enemies, heroId: actor.entity.id }))
   }
 
   function handleHeal() {
-    const result = resolveHeroHeal({ state: combat, party, enemies, heroId: actor.entity.id })
-    setCombat(result.state)
-    onPartyChange(result.party)
+    apply(resolveHeroHeal({ state: combat, party, enemies, heroId: actor.entity.id }))
   }
 
   function handleEnemyAttack() {
-    const result = resolveEnemyAttack({ state: combat, party, enemies, enemyId: actor.entity.id })
-    setCombat(result.state)
-    onPartyChange(result.party)
+    apply(resolveEnemyAttack({ state: combat, party, enemies, enemyId: actor.entity.id }))
   }
 
   const canHeal =

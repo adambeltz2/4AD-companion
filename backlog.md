@@ -7,10 +7,6 @@
 - [FEATURE] Gold and equipment economy — treasure rooms currently have no
   mechanical effect; locked doors give no reward. Needs a gold resource
   and a shop/inventory system before this is worth building out.
-- [FEATURE] `localStorage` session persistence so an in-progress run
-  survives a page reload (the original pre-reboot version had this via
-  `src/utils/storage.js` — reintroduce once the core loop is stable).
-  Affected files: `App.jsx`.
 - [FEATURE] More room types and monster variety — currently only goblins,
   and only 2 of the 6 room-table entries can trigger combat. Affected
   files: `src/data/monsters.js`, `src/data/rooms.js`.

@@ -4,6 +4,23 @@ All notable changes to this project are logged here.
 
 ## [Unreleased]
 
+### Persistence
+- An in-progress run now survives a page reload. `src/utils/storage.js` keeps
+one versioned record in `localStorage` — phase, party (hit points and the
+Wizard's remaining charges), rooms explored, the current room's narration and
+teaching note, and the live encounter (enemy hit points, round, turn queue and
+log) — rewritten after every change, so a reload mid-fight resumes on the same
+round with the same damage already dealt.
+- The encounter moved from `CombatView`'s local state up into `App.jsx`
+(`encounter` = `{ enemies, state }`, with the panel reporting each resolved
+step back up), so there is one place that knows the state of a fight and one
+place to save it from.
+- Restart clears the record, and a run that has not been started yet is never
+written at all, so a reload from a pristine page still reaches the primer. A
+record that will not parse, or that was written by an older version, is
+discarded rather than restored; an unavailable store (private browsing, full
+quota) is ignored so persistence can never break the app.
+
 ### Onboarding
 - The run now opens on a primer instead of the first room: what to have on the
 table (book, d6, pencil, map paper, a sheet per hero, solo-or-co-op), why the

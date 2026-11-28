@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import PartyPanel from './components/PartyPanel.jsx'
 import RoomDraw from './components/RoomDraw.jsx'
 import CombatView from './components/CombatView.jsx'
@@ -9,7 +9,8 @@ import { createStartingParty } from './data/classes.js'
 import { SNEAK_GUIDE } from './data/rooms.js'
 import { goblinAmbushEncounter, sleepingGoblinEncounter } from './data/monsters.js'
 import { resolveSimpleRoom, resolveSneakPast } from './engine/rooms.js'
-import { isLiving, isPartyDefeated } from './engine/combat.js'
+import { createEncounterState, isLiving, isPartyDefeated } from './engine/combat.js'
+import { clearSession, loadSession, saveSession } from './utils/storage.js'
 
 const PHASES = {
   ROOM_DRAW: 'room_draw',
@@ -19,19 +20,61 @@ const PHASES = {
   GAME_OVER: 'game_over',
 }
 
+/**
+ * Seeds the run from the last saved session, or from a fresh party and the
+ * primer. The primer is not part of a saved run: a resumed session drops the
+ * player back where they left off, so there is nothing left to read first.
+ */
+function initialState() {
+  const saved = loadSession()
+  const resumable =
+    saved && Object.values(PHASES).includes(saved.phase) && (saved.phase !== PHASES.COMBAT || saved.encounter)
+
+  if (resumable) {
+    const { phase, party, roomsCleared, narration, guide, encounter } = saved
+    return { primer: null, phase, party, roomsCleared, narration, guide, encounter }
+  }
+
+  return {
+    primer: 'initial',
+    phase: PHASES.ROOM_DRAW,
+    party: createStartingParty(),
+    roomsCleared: 0,
+    narration: '',
+    guide: '',
+    encounter: null,
+  }
+}
+
 function App() {
-  const [party, setParty] = useState(() => createStartingParty())
-  const [phase, setPhase] = useState(PHASES.ROOM_DRAW)
+  const [initial] = useState(initialState)
+  const [party, setParty] = useState(initial.party)
+  const [phase, setPhase] = useState(initial.phase)
   // The primer opens before the first room and can be reopened from the
   // status bar: 'initial' | 'reopen' | null. It is a flag rather than a phase
-  // so the run stays mounted behind it — mid-fight, the encounter's damage
-  // lives in CombatView, and unmounting it would hand the enemies their
-  // hit points back.
-  const [primer, setPrimer] = useState('initial')
-  const [combatEnemies, setCombatEnemies] = useState(null)
-  const [narration, setNarration] = useState('')
-  const [guide, setGuide] = useState('')
-  const [roomsCleared, setRoomsCleared] = useState(0)
+  // so the run stays mounted behind it — mid-fight, the encounter is live
+  // state, and unmounting would hand the enemies their hit points back.
+  const [primer, setPrimer] = useState(initial.primer)
+  // The fight in progress: { enemies, state } straight from the combat engine,
+  // held here rather than inside CombatView so a save or a reload has one place
+  // to read the encounter from.
+  const [encounter, setEncounter] = useState(initial.encounter)
+  const [narration, setNarration] = useState(initial.narration)
+  const [guide, setGuide] = useState(initial.guide)
+  const [roomsCleared, setRoomsCleared] = useState(initial.roomsCleared)
+
+  // A run that has not done anything yet has nothing worth resuming, so it is
+  // never written: a reload then reaches the primer rather than dropping the
+  // player into a dungeon they never entered (this is also what makes restart
+  // leave no record behind).
+  const pristine = !encounter && !narration && !guide && roomsCleared === 0 && phase === PHASES.ROOM_DRAW
+
+  // Every change is a save point — the record is small enough that rewriting it
+  // whole beats tracking which field moved.
+  useEffect(() => {
+    if (primer || pristine) return
+    saveSession({ phase, party, roomsCleared, narration, guide, encounter })
+  }, [phase, party, roomsCleared, narration, guide, encounter, primer, pristine])
 
   // A room can kill the party outside combat (a trap, a failed sneak). Without
   // this check the run would sit on a "Continue Deeper" button with every hero
@@ -46,11 +89,15 @@ function App() {
     setPrimer(null)
   }
 
+  function beginCombat(enemies) {
+    setEncounter({ enemies, state: createEncounterState(party, enemies) })
+    setPhase(PHASES.COMBAT)
+  }
+
   function handleRoomDrawn(room) {
     setGuide(room.teaches ?? '')
     if (room.type === 'ambush') {
-      setCombatEnemies(goblinAmbushEncounter())
-      setPhase(PHASES.COMBAT)
+      beginCombat(goblinAmbushEncounter())
     } else if (room.type === 'sleeping_beast') {
       setPhase(PHASES.SLEEPING_CHOICE)
     } else {
@@ -66,8 +113,7 @@ function App() {
   }
 
   function handleAttackSleeper() {
-    setCombatEnemies(sleepingGoblinEncounter())
-    setPhase(PHASES.COMBAT)
+    beginCombat(sleepingGoblinEncounter())
   }
 
   function finishRoom() {
@@ -78,7 +124,7 @@ function App() {
     setRoomsCleared((n) => n + 1)
     setNarration('')
     setGuide('')
-    setCombatEnemies(null)
+    setEncounter(null)
     setPhase(PHASES.ROOM_DRAW)
   }
 
@@ -91,8 +137,9 @@ function App() {
   }
 
   function restart() {
+    clearSession()
     setParty(createStartingParty())
-    setCombatEnemies(null)
+    setEncounter(null)
     setNarration('')
     setGuide('')
     setRoomsCleared(0)
@@ -138,7 +185,7 @@ function App() {
         {primer && <Intro onBegin={closePrimer} reopened={primer === 'reopen'} />}
 
         {/* Hidden, not unmounted: the primer can be reopened at any point in the
-            run, and a combat's hit points are state inside CombatView. */}
+            run, and a fight's damage belongs to the run, not to the panel. */}
         <div className={primer ? 'hidden' : 'space-y-3 sm:space-y-6'}>
           <PartyPanel party={party} />
 
@@ -192,11 +239,12 @@ function App() {
             </div>
           )}
 
-          {phase === PHASES.COMBAT && combatEnemies && (
+          {phase === PHASES.COMBAT && encounter && (
             <CombatView
               party={party}
-              enemies={combatEnemies}
+              encounter={encounter}
               onPartyChange={setParty}
+              onEncounterChange={setEncounter}
               onResolved={handleCombatResolved}
             />
           )}
