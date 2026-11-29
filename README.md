@@ -17,6 +17,8 @@ copy of Four Against Darkness — not in place of it. Every screen carries a
 short "Rule behind it" note explaining what the step is teaching: why the
 room is rolled rather than chosen, when a class power replaces a dice roll,
 why the Warrior soaks enemy attacks, and which result belongs on your sheet.
+If you have not played a run before, **Watch a run** plays one end to end so
+you can see the loop and its two endings before taking a turn yourself.
 
 The six-entry room table and the goblin stat block here are deliberate
 simplified stand-ins, not the book's own tables, so the app can never become
@@ -52,6 +54,12 @@ A fixed, balanced starting party — no character creation step yet (see
    side is defeated.
 4. **Game over** — a full party wipe ends the run, with a one-click restart.
 
+Not sure how a run is supposed to finish? **Watch a run** (from the primer or
+the status bar) plays a whole practice dungeon through the same rules — every
+room type once, fights resolved roll by roll — and stops on the ending: six
+rooms cleared, or the party wiped. It is a demonstration only; your own party
+and saved progress are untouched.
+
 ## Getting Started
 ```bash
 npm install
@@ -63,8 +71,9 @@ npm test         # run the Vitest unit tests
 ## Project Structure
 ```
 src/
-  components/   # PartyPanel, RoomDraw, CombatView, GuideNote, MarchingOrder
-  engine/       # combat.js, rooms.js — pure, unit-tested game logic
+  components/   # PartyPanel, RoomDraw, CombatView, GuideNote, MarchingOrder,
+                # Intro, SimulatedRun
+  engine/       # combat.js, rooms.js, simulate.js — pure, unit-tested logic
   data/         # classes.js, rooms.js, monsters.js
 public/
   images/       # woodcut portraits and the marching-order illustration

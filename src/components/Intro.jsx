@@ -8,7 +8,7 @@ import { INTRO_CLOSING, INTRO_SECTIONS } from '../data/intro.js'
  * run's "How this works" link, which is the only difference `reopened` marks:
  * the same panel, closing back to the run instead of setting out.
  */
-function Intro({ onBegin, reopened = false }) {
+function Intro({ onBegin, reopened = false, onWatch }) {
   return (
     <div className="fantasy-panel p-5 sm:p-6 space-y-5">
       <div className="space-y-2">
@@ -37,7 +37,7 @@ function Intro({ onBegin, reopened = false }) {
 
       <GuideNote title="The one rule that matters">{INTRO_CLOSING}</GuideNote>
 
-      <div className="flex justify-center">
+      <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
         <button
           type="button"
           onClick={onBegin}
@@ -45,6 +45,15 @@ function Intro({ onBegin, reopened = false }) {
         >
           {reopened ? '← Back to the Run' : '⚔ Set Out'}
         </button>
+        {onWatch && (
+          <button
+            type="button"
+            onClick={onWatch}
+            className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-ink-700 hover:bg-parchment-200"
+          >
+            Watch a Whole Run First
+          </button>
+        )}
       </div>
     </div>
   )

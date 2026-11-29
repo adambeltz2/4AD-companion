@@ -5,6 +5,7 @@ import CombatView from './components/CombatView.jsx'
 import GuideNote from './components/GuideNote.jsx'
 import MarchingOrder from './components/MarchingOrder.jsx'
 import Intro from './components/Intro.jsx'
+import SimulatedRun from './components/SimulatedRun.jsx'
 import { createStartingParty } from './data/classes.js'
 import { SNEAK_GUIDE } from './data/rooms.js'
 import { goblinAmbushEncounter, sleepingGoblinEncounter } from './data/monsters.js'
@@ -50,6 +51,9 @@ function App() {
   const [initial] = useState(initialState)
   const [party, setParty] = useState(initial.party)
   const [phase, setPhase] = useState(initial.phase)
+  // A demonstration expedition, played by the app itself. It sits over the run
+  // the same way the primer does and leaves the run's state untouched.
+  const [simulating, setSimulating] = useState(false)
   // The primer opens before the first room and can be reopened from the
   // status bar: 'initial' | 'reopen' | null. It is a flag rather than a phase
   // so the run stays mounted behind it — mid-fight, the encounter is live
@@ -171,22 +175,36 @@ function App() {
           <span>
             Rooms Explored: <span className="tabular-nums font-semibold text-ink-700">{roomsCleared}</span>
           </span>
-          {!primer && (
-            <button
-              type="button"
-              onClick={() => setPrimer('reopen')}
-              className="font-heading text-xs tracking-widest uppercase underline decoration-dotted underline-offset-4 hover:text-ink-700"
-            >
-              How this works
-            </button>
+          {!primer && !simulating && (
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setSimulating(true)}
+                className="font-heading text-xs tracking-widest uppercase underline decoration-dotted underline-offset-4 hover:text-ink-700"
+              >
+                Watch a run
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrimer('reopen')}
+                className="font-heading text-xs tracking-widest uppercase underline decoration-dotted underline-offset-4 hover:text-ink-700"
+              >
+                How this works
+              </button>
+            </div>
           )}
         </div>
 
-        {primer && <Intro onBegin={closePrimer} reopened={primer === 'reopen'} />}
+        {simulating ? (
+          <SimulatedRun onClose={() => setSimulating(false)} />
+        ) : (
+          primer && <Intro onBegin={closePrimer} reopened={primer === 'reopen'} onWatch={() => setSimulating(true)} />
+        )}
 
-        {/* Hidden, not unmounted: the primer can be reopened at any point in the
-            run, and a fight's damage belongs to the run, not to the panel. */}
-        <div className={primer ? 'hidden' : 'space-y-3 sm:space-y-6'}>
+        {/* Hidden, not unmounted: the primer and the demonstration can be opened
+            at any point in the run, and a fight's damage belongs to the run, not
+            to the panel. */}
+        <div className={primer || simulating ? 'hidden' : 'space-y-3 sm:space-y-6'}>
           <PartyPanel party={party} />
 
           {/* Reference art, so on a phone it sits after the current phase: the next

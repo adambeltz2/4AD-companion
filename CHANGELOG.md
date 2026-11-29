@@ -4,6 +4,24 @@ All notable changes to this project are logged here.
 
 ## [Unreleased]
 
+### Watch a Run
+- Added a demonstration expedition that plays itself: `src/engine/simulate.js`
+steps the same resolvers a player clicks — room draws, class powers, enemy
+attacks, the Cleric's heal decision — with a named party of its own, and
+returns the whole transcript instead of one step. It deals the six rows of
+the practice table once each, so a demonstration shows every room type, where
+a real run can roll the same door twice and never meet another.
+- The demonstration makes its own choices out loud: it attacks the sleeping
+beast only while nobody is hurt, sneaks past once a hero is wounded, and
+spends Lay on Hands only when someone is one hit from falling — the judgement
+the teaching notes ask the player to make.
+- Added `src/components/SimulatedRun.jsx`, reachable from **Watch a run** in
+the status bar and from the primer. Each room shows its narration, the round-
+by-round fight log and the same "Rule behind it" note the live room uses, and
+the transcript closes on the ending — all six rooms cleared, or the party
+wiped partway through — with rooms cleared, heroes standing, fights fought and
+spells left. Nothing in it touches the saved session or the party on the page.
+
 ### Persistence
 - An in-progress run now survives a page reload. `src/utils/storage.js` keeps
 one versioned record in `localStorage` — phase, party (hit points and the
