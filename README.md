@@ -61,6 +61,18 @@ every move between rooms, and the walk back out through the exit — and stops
 on the ending: escaped, still inside, or wiped. It is a demonstration only;
 your own party and saved progress are untouched.
 
+## Printables
+**Printables** (status-bar link) prints two pages for the table, in black and
+white on A4:
+
+- **Dungeon map grid** — 37 × 46 five-millimetre squares, a heavier rule every
+  five, a header for expedition/date/rooms explored, and a key for doors,
+  monsters, treasure, traps and the stairs in. The grid is vector, so it prints
+  even with "background graphics" switched off.
+- **Party sheet** — one block per hero with a blank name, the class power, a box
+  per hit point to cross off, casting boxes for the Wizard, and an eight-row
+  expedition log underneath.
+
 ## Getting Started
 ```bash
 npm install
@@ -73,7 +85,7 @@ npm test         # run the Vitest unit tests
 ```
 src/
   components/   # PartyPanel, RoomDraw, CombatView, GuideNote, MarchingOrder,
-                # Intro, SimulatedRun
+                # Intro, SimulatedRun, Resources, PrintSheets
   engine/       # combat.js, rooms.js, simulate.js — pure, unit-tested logic
   data/         # classes.js, rooms.js, monsters.js
 public/

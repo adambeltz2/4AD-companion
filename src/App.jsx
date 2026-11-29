@@ -6,6 +6,8 @@ import GuideNote from './components/GuideNote.jsx'
 import MarchingOrder from './components/MarchingOrder.jsx'
 import Intro from './components/Intro.jsx'
 import SimulatedRun from './components/SimulatedRun.jsx'
+import Resources from './components/Resources.jsx'
+import PrintSheets from './components/PrintSheets.jsx'
 import { createStartingParty } from './data/classes.js'
 import { SNEAK_GUIDE } from './data/rooms.js'
 import { goblinAmbushEncounter, sleepingGoblinEncounter } from './data/monsters.js'
@@ -54,6 +56,9 @@ function App() {
   // A demonstration expedition, played by the app itself. It sits over the run
   // the same way the primer does and leaves the run's state untouched.
   const [simulating, setSimulating] = useState(false)
+  // The printables panel: the two sheets that leave the screen and go on the
+  // table. It opens over the run like the primer and changes no run state.
+  const [resources, setResources] = useState(false)
   // The primer opens before the first room and can be reopened from the
   // status bar: 'initial' | 'reopen' | null. It is a flag rather than a phase
   // so the run stays mounted behind it — mid-fight, the encounter is live
@@ -92,6 +97,34 @@ function App() {
   function closePrimer() {
     setPrimer(null)
   }
+
+  // Both printable sheets are always in the DOM and hidden on screen, so
+  // printing is a class on <body> rather than a render: the browser can take
+  // its snapshot before React has re-rendered anything.
+  function printSheet(target) {
+    document.body.dataset.print = target
+    window.setTimeout(() => window.print(), 60)
+  }
+
+  // Closing the panel clears the target too, so a later Ctrl+P prints the app
+  // rather than a sheet nobody asked for.
+  function closeResources() {
+    delete document.body.dataset.print
+    setResources(false)
+  }
+
+  // The browser tells us when the dialog closes; on the way out of the panel we
+  // clear it ourselves so a stray Ctrl+P never prints a hidden sheet.
+  useEffect(() => {
+    function clearPrint() {
+      delete document.body.dataset.print
+    }
+    window.addEventListener('afterprint', clearPrint)
+    return () => {
+      window.removeEventListener('afterprint', clearPrint)
+      clearPrint()
+    }
+  }, [])
 
   function beginCombat(enemies) {
     setEncounter({ enemies, state: createEncounterState(party, enemies) })
@@ -175,14 +208,21 @@ function App() {
           <span>
             Rooms Explored: <span className="tabular-nums font-semibold text-ink-700">{roomsCleared}</span>
           </span>
-          {!primer && !simulating && (
-            <div className="flex items-center gap-4">
+          {!primer && !simulating && !resources && (
+            <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
               <button
                 type="button"
                 onClick={() => setSimulating(true)}
                 className="font-heading text-xs tracking-widest uppercase underline decoration-dotted underline-offset-4 hover:text-ink-700"
               >
                 Watch a run
+              </button>
+              <button
+                type="button"
+                onClick={() => setResources(true)}
+                className="font-heading text-xs tracking-widest uppercase underline decoration-dotted underline-offset-4 hover:text-ink-700"
+              >
+                Printables
               </button>
               <button
                 type="button"
@@ -197,6 +237,8 @@ function App() {
 
         {simulating ? (
           <SimulatedRun onClose={() => setSimulating(false)} />
+        ) : resources ? (
+          <Resources onPrint={printSheet} onClose={closeResources} />
         ) : (
           primer && <Intro onBegin={closePrimer} reopened={primer === 'reopen'} onWatch={() => setSimulating(true)} />
         )}
@@ -204,7 +246,7 @@ function App() {
         {/* Hidden, not unmounted: the primer and the demonstration can be opened
             at any point in the run, and a fight's damage belongs to the run, not
             to the panel. */}
-        <div className={primer || simulating ? 'hidden' : 'space-y-3 sm:space-y-6'}>
+        <div className={primer || simulating || resources ? 'hidden' : 'space-y-3 sm:space-y-6'}>
           <PartyPanel party={party} />
 
           {/* Reference art, so on a phone it sits after the current phase: the next
@@ -289,6 +331,10 @@ function App() {
           )}
         </div>
       </main>
+
+      {/* On screen these are hidden; the print stylesheet swaps the app for
+          whichever sheet was asked for. */}
+      <PrintSheets />
     </div>
   )
 }

@@ -35,6 +35,219 @@
     radial-gradient(ellipse 120% 80% at 50% 100%, rgba(0, 0, 0, 0.12) 0%, transparent 70%);
 }
 
+/* --- Printable sheets ----------------------------------------------------
+   Two pages that only exist for the printer: hidden on screen, and swapped in
+   for the app (header and main) when `<body data-print>` names one. Plain
+   black rules on white, because they have to survive a real printer. */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+.print-sheet {
+  display: none;
+  color: #000;
+  background: #fff;
+  font-family: var(--font-serif);
+  font-size: 10pt;
+  line-height: 1.35;
+}
+
+.print-sheet h2 {
+  margin: 0 0 2mm;
+  font-family: var(--font-heading);
+  font-size: 15pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.print-sheet .sheet-sub {
+  margin: 0 0 3mm;
+  max-width: 165mm;
+  font-size: 9pt;
+  font-style: italic;
+}
+
+.print-sheet .sheet-fields {
+  display: flex;
+  gap: 6mm;
+  margin-bottom: 3mm;
+  font-size: 8.5pt;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.print-sheet .sheet-fields span {
+  flex: 1;
+  padding-bottom: 1.5mm;
+  border-bottom: 0.4mm solid #000;
+}
+
+.print-sheet .sheet-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 185mm;
+}
+
+.print-sheet .sheet-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5mm;
+  margin-top: 2mm;
+  font-size: 8pt;
+}
+
+.print-sheet .party-blocks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4mm;
+}
+
+.print-sheet .hero-block {
+  padding: 2.5mm 3mm;
+  border: 0.5mm solid #000;
+}
+
+.print-sheet .hero-block h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+  margin: 0 0 1.5mm;
+  font-family: var(--font-heading);
+  font-size: 11pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.print-sheet .hero-name-line {
+  flex: 1;
+  height: 3.5mm;
+  border-bottom: 0.3mm solid #000;
+}
+
+.print-sheet .hero-power {
+  margin: 0 0 1.5mm;
+  font-size: 8.5pt;
+}
+
+.print-sheet .hp-row {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  margin-bottom: 1.5mm;
+}
+
+.print-sheet .hp-label {
+  font-size: 8pt;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.print-sheet .hp-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2mm;
+}
+
+.print-sheet .hp-box {
+  display: block;
+  width: 4.5mm;
+  height: 4.5mm;
+  border: 0.3mm solid #000;
+}
+
+.print-sheet .hero-ruled-label {
+  margin: 2mm 0 0;
+  font-size: 7.5pt;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.print-sheet .hero-ruled {
+  height: 5mm;
+  border-bottom: 0.25mm dotted #000;
+}
+
+.print-sheet .sheet-log-title {
+  margin: 4mm 0 1mm;
+  font-family: var(--font-heading);
+  font-size: 10pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.print-sheet .log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.5pt;
+}
+
+.print-sheet .log-table th,
+.print-sheet .log-table td {
+  padding: 1.2mm 1.5mm;
+  border: 0.3mm solid #000;
+  text-align: left;
+}
+
+.print-sheet .log-table th {
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.print-sheet .log-table td {
+  height: 5.5mm;
+}
+
+.print-sheet .log-table .log-room {
+  width: 12mm;
+  text-align: center;
+}
+
+.print-sheet .log-table .log-damage {
+  width: 28mm;
+}
+
+.print-sheet .sheet-note {
+  margin-top: 2mm;
+  font-size: 7.5pt;
+  font-style: italic;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  /* Anything but the requested sheet is off the page entirely — including the
+     parchment background, which would otherwise tint the paper grey. */
+  body[data-print] .parchment-bg {
+    background: none;
+  }
+
+  body[data-print] header,
+  body[data-print] main {
+    display: none;
+  }
+
+  body[data-print='map'] .sheet-map,
+  body[data-print='party'] .sheet-party,
+  body[data-print='both'] .sheet-map,
+  body[data-print='both'] .sheet-party {
+    display: block;
+  }
+
+  body[data-print='both'] .sheet-party {
+    break-before: page;
+  }
+}
+
 /* Storybook-page panel: a double rule like a scroll or book-plate border. */
 @utility fantasy-panel {
   border-width: 3px;

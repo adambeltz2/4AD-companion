@@ -4,6 +4,22 @@ All notable changes to this project are logged here.
 
 ## [Unreleased]
 
+### Printables
+- Added a **Printables** panel (status-bar link, `src/components/Resources.jsx`)
+holding the two pages that leave the screen and go on the table.
+- Dungeon map grid (`PrintSheets.jsx`): one A4 page of 37 × 46 five-millimetre
+squares with a heavier rule every five, a header for expedition/date/rooms
+explored, and a key for doors, monsters, treasure, traps and the stairs in. Drawn
+as vector `<svg>` lines so it prints without "background graphics" enabled.
+- Party sheet: a block per preset class with a blank name line, the class power
+written out, one box per hit point to cross off, three casting boxes for the
+Wizard, and two ruled gear lines — over an eight-row expedition log and a note
+that these stats are the app's simplified stand-ins.
+- Printing is a `data-print` attribute on `<body>` plus `@media print` rules in
+`src/index.css`: the app's header and main are hidden and only the requested
+sheet is shown, so no chrome or UI text reaches the paper. `Print Both` puts the
+sheet on a second page via `break-before`.
+
 ### Black and White
 - The whole app is now monochrome: every `@theme` token in `src/index.css` is a
 neutral grey, so `parchment` reads as paper (`#ffffff`–`#c9c9c9`) and `ink` as
