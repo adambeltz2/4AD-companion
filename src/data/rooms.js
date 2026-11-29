@@ -49,6 +49,19 @@ export const ROOM_TABLE = [
   },
 ]
 
+export const WANDERING_GUIDE =
+  'Moving on is a turn of its own: one d6 every time the party leaves a room, and a 1 means wandering monsters find you before the next door. At the table this is the roll most often forgotten, and it is why a short expedition can still cost a hero — the corridor is not a safe place, only a room without furniture.'
+
+export const EXIT_GUIDE =
+  'The way out is played, not assumed: you decide the expedition has taken enough, then you still have to find the stair you came down by. A 4+ on one d6 and you are out; a miss is another wrong turning with wandering monsters on it, so leaving is a decision with a cost, not a button.'
+
+export const EXIT_CHECKLIST = [
+  'Every room you cleared, marked on the map.',
+  'The treasure you found and where it went on the sheet.',
+  'Hit points exactly as they stand — no quietly healing on the way out.',
+  'Spells and powers spent, so the next expedition starts honest.',
+]
+
 export const SNEAK_GUIDE =
   'Sneaking is a gamble with a small price: 4+ and the room stays quiet, 1–3 and the sleeper lashes out for 1 damage on a random hero. Deciding before the roll, and sticking to it, is the actual skill being practised.'
 

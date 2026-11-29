@@ -101,7 +101,7 @@ export const INTRO_SECTIONS = [
       },
       {
         term: 'Go deeper',
-        text: 'Mark the room cleared and draw again. The run ends when the party is wiped — or when you decide the expedition has taken enough.',
+        text: 'Mark the room cleared and draw again. Every move between rooms also carries a wandering-monster roll, and the run ends two ways: the party is wiped, or you decide the expedition has taken enough and play the walk back out. Watch a Run plays both out if you want to see them before doing it yourself.',
       },
     ],
   },

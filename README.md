@@ -56,9 +56,10 @@ A fixed, balanced starting party — no character creation step yet (see
 
 Not sure how a run is supposed to finish? **Watch a run** (from the primer or
 the status bar) plays a whole practice dungeon through the same rules — every
-room type once, fights resolved roll by roll — and stops on the ending: six
-rooms cleared, or the party wiped. It is a demonstration only; your own party
-and saved progress are untouched.
+room type once, fights resolved roll by roll, a wandering-monster check on
+every move between rooms, and the walk back out through the exit — and stops
+on the ending: escaped, still inside, or wiped. It is a demonstration only;
+your own party and saved progress are untouched.
 
 ## Getting Started
 ```bash

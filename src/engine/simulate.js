@@ -1,6 +1,7 @@
 import { ROOM_TABLE } from '../data/rooms.js'
-import { goblinAmbushEncounter, sleepingGoblinEncounter } from '../data/monsters.js'
+import { goblinAmbushEncounter, sleepingGoblinEncounter, wanderingGoblinEncounter } from '../data/monsters.js'
 import { createStartingParty } from '../data/classes.js'
+import { rollD6 } from '../utils/dice.js'
 import { resolveSimpleRoom, resolveSneakPast } from './rooms.js'
 import {
   createEncounterState,
@@ -18,6 +19,11 @@ import {
  * first run leaves open — what does a whole expedition look like, and how does
  * it end? — without inventing any rules the play mode does not already use.
  *
+ * It plays the whole procedure, not just the rooms: a wandering-monster check
+ * every time the party moves on, and the walk back out through the exit at the
+ * end. Those are the two steps a table game has and a practice loop can quietly
+ * omit, so the demonstration names them instead of skipping them.
+ *
  * Two deliberate differences from a real run, both of them copy on screen:
  * the six rows of the practice table are dealt once each (so a demonstration
  * covers the whole table, where a real run may roll the same row twice and
@@ -28,6 +34,9 @@ import {
  * Nothing here touches the saved session or the player's party.
  */
 const MAX_STEPS = 500
+const WANDERING_ON = 1
+const EXIT_NEEDS = 4
+const MAX_EXIT_ATTEMPTS = 3
 
 function dealRooms(rng) {
   const rows = [...ROOM_TABLE]
@@ -84,11 +93,62 @@ function playEncounter(party, enemies, rng) {
   }
 }
 
+/** One d6 each time the party leaves a room. A 1 brings wandering monsters. */
+function wanderingCheck(party, rng) {
+  const roll = rollD6(rng)
+  if (roll !== WANDERING_ON) {
+    return { kind: 'travel', roll, narration: `Rolled ${roll} — the corridor stays empty.`, fight: null, partyAfter: party }
+  }
+
+  const fight = playEncounter(party, wanderingGoblinEncounter(), rng)
+  return {
+    kind: 'travel',
+    roll,
+    narration: `Rolled ${roll} — something is already using this corridor: wandering monsters.`,
+    fight,
+    partyAfter: fight.party,
+  }
+}
+
+/** The way out is played too: find the stair, or walk into more of the dark. */
+function attemptExit(party, rng) {
+  const attempts = []
+  let heroes = party
+  let escaped = false
+
+  for (let i = 0; i < MAX_EXIT_ATTEMPTS; i += 1) {
+    const roll = rollD6(rng)
+    if (roll >= EXIT_NEEDS) {
+      attempts.push({
+        roll,
+        narration: `Rolled ${roll} (needed ${EXIT_NEEDS}+) — there it is: the stair you came down by, still open.`,
+        fight: null,
+      })
+      escaped = true
+      break
+    }
+
+    const fight = playEncounter(heroes, wanderingGoblinEncounter(), rng)
+    heroes = fight.party
+    attempts.push({
+      roll,
+      narration: `Rolled ${roll} (needed ${EXIT_NEEDS}+) — the passage doubles back on itself, and something is using it.`,
+      fight,
+    })
+    if (isPartyDefeated(heroes)) break
+  }
+
+  return { attempts, escaped, party: heroes }
+}
+
 export function simulateRun(rng = Math.random) {
+  const rooms = dealRooms(rng)
   let party = createStartingParty()
   const steps = []
+  let roomsCleared = 0
 
-  for (const room of dealRooms(rng)) {
+  for (let i = 0; i < rooms.length; i += 1) {
+    const room = rooms[i]
     let narration = ''
     let decision = ''
     let fight = null
@@ -118,10 +178,27 @@ export function simulateRun(rng = Math.random) {
       party = result.party
     }
 
-    steps.push({ room, narration, decision, fight, partyAfter: party })
+    steps.push({ kind: 'room', room, narration, decision, fight, partyAfter: party })
+    roomsCleared += 1
     if (isPartyDefeated(party)) break
+
+    // Moving on is its own turn, and the last room has no move after it: from
+    // there the party is heading for the door it came in by.
+    if (i < rooms.length - 1) {
+      const travel = wanderingCheck(party, rng)
+      steps.push(travel)
+      party = travel.partyAfter
+      if (isPartyDefeated(party)) break
+    }
   }
 
-  const outcome = isPartyDefeated(party) ? 'wiped' : 'cleared'
-  return { steps, party, outcome }
+  const wiped = isPartyDefeated(party)
+  const exit = wiped ? null : attemptExit(party, rng)
+  if (exit) party = exit.party
+
+  let outcome = 'escaped'
+  if (isPartyDefeated(party)) outcome = 'wiped'
+  else if (exit && !exit.escaped) outcome = 'stranded'
+
+  return { steps, party, roomsCleared, exit, outcome }
 }

@@ -5,6 +5,17 @@ All notable changes to this project are logged here.
 ## [Unreleased]
 
 ### Watch a Run
+- The demonstration now plays the whole procedure, not only the rooms: a
+wandering-monster check (one d6, a 1 brings a `Wandering Goblin`) after every
+room but the last, shown whether or not it finds anything, and an exit
+sequence at the end — one d6, 4+ to find the stair back out, and a failed roll
+means another wrong turning with wandering monsters on it. A run can now
+finish `escaped` (walked out), `stranded` (alive, still inside after three
+wrong turnings) or `wiped`.
+- Added `WANDERING_GUIDE`, `EXIT_GUIDE` and `EXIT_CHECKLIST` to
+`src/data/rooms.js`, so the two steps a practice loop can silently skip are
+named on screen: what the per-move roll is for, that leaving is a decision with
+a roll and a cost, and what to write down before closing the book.
 - Added a demonstration expedition that plays itself: `src/engine/simulate.js`
 steps the same resolvers a player clicks — room draws, class powers, enemy
 attacks, the Cleric's heal decision — with a named party of its own, and
