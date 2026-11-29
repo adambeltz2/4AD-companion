@@ -1,5 +1,5 @@
 import GuideNote from './GuideNote.jsx'
-import { INTRO_CLOSING, INTRO_SECTIONS } from '../data/intro.js'
+import { INTRO_BASICS, INTRO_BASICS_INTRO, INTRO_CLOSING, INTRO_SCOPE, INTRO_SECTIONS } from '../data/intro.js'
 
 /**
  * Pre-run primer. Shown before the first room so the player knows what to have
@@ -18,6 +18,25 @@ function Intro({ onBegin, reopened = false, onWatch }) {
           Read this once, then keep the app open beside your book rather than in place of it.
         </p>
       </div>
+
+      {/* The tutorial spine: the complete loop of one expedition, in order.
+          Every teaching note in the run is one of these six steps. */}
+      <section className="space-y-3">
+        <h3 className="font-heading text-xs tracking-widest uppercase text-moss">The Six Basics</h3>
+        <p className="text-sm leading-relaxed text-ink-600">{INTRO_BASICS_INTRO}</p>
+        <ol className="space-y-2">
+          {INTRO_BASICS.map((basic, i) => (
+            <li key={basic.title} className="flex gap-3">
+              <span className="shrink-0 font-heading tabular-nums text-ink-700">{i + 1}.</span>
+              <span className="text-sm leading-relaxed text-ink-600">
+                <span className="font-semibold text-ink-700">{basic.title}</span> — {basic.text}
+                <span className="mt-0.5 block text-xs italic text-ink-500">{basic.where}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <GuideNote title="The whole of it">{INTRO_SCOPE}</GuideNote>
+      </section>
 
       <div className="space-y-5">
         {INTRO_SECTIONS.map((section) => (

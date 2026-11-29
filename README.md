@@ -17,6 +17,12 @@ copy of Four Against Darkness — not in place of it. Every screen carries a
 short "Rule behind it" note explaining what the step is teaching: why the
 room is rolled rather than chosen, when a class power replaces a dice roll,
 why the Warrior soaks enemy attacks, and which result belongs on your sheet.
+
+The primer opens with the six basics, numbered in the order you perform them —
+roll for the room, resolve what you find, fight in turn order, write the damage
+down, move on, leave through the exit — and says plainly that the tutorial
+stops there: character creation, gold, advancement, extra magic and the book's
+own tables belong to the book.
 If you have not played a run before, **Watch a run** plays one end to end so
 you can see the loop and its two endings before taking a turn yourself.
 

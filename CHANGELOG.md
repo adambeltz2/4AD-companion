@@ -4,6 +4,24 @@ All notable changes to this project are logged here.
 
 ## [Unreleased]
 
+### The Basics, Numbered
+- Rewrote the primer as a tutorial with a spine instead of an essay. It now
+  opens with `INTRO_BASICS`: the six steps of one expedition in the order they
+  are performed — roll for the room, resolve what you find, fight in turn order,
+  write the damage down, move on, leave through the exit — each with a line on
+  where in the app it is rehearsed.
+- Added `INTRO_SCOPE` under that list, stating what the tutorial deliberately
+  does not teach (character creation, gold and shops, experience and
+  advancement, magic beyond the four class powers, the book's own tables), so
+  the app stops claiming to cover the game.
+- Cut the primer material that explained more than the basics: the essay on why
+  the classes complement each other, the co-op variations, the statement that
+  no character creation exists "on purpose", and the separate four-step loop
+  section that the six basics now supersede. The four classes keep one line
+  each — name, hit points, power — because those are what the run uses.
+- Every teaching note in the run already maps to one of the six; none were
+  added or removed.
+
 ### Printables
 - Added a **Printables** panel (status-bar link, `src/components/Resources.jsx`)
 holding the two pages that leave the screen and go on the table.
