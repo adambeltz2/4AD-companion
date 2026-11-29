@@ -21,7 +21,7 @@ function MarchingOrder() {
         <img
           src={`${import.meta.env.BASE_URL}images/marching-order.jpg`}
           alt="The party in single file through a stone corridor: Vex the rogue scouting ahead, Thane the warrior behind her with his shield, Elara the cleric in the middle, and Orin the wizard last with his staff."
-          className="block w-full h-16 object-cover object-center sm:h-auto sm:aspect-[16/9]"
+          className="block w-full h-16 object-cover object-center grayscale sm:h-auto sm:aspect-[16/9]"
         />
       </div>
       <ol className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">

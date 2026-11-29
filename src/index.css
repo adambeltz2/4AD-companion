@@ -1,22 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --color-parchment-50: #fdf8ec;
-  --color-parchment-100: #f6ecd2;
-  --color-parchment-200: #ecdcae;
-  --color-parchment-300: #dcc17e;
+  /* Black and white: the page is ink on paper, so every token is a neutral
+     grey. The names stay (parchment = paper, ink = type, moss/seal = accents)
+     so the components read the same; only the values are monochrome. */
+  --color-parchment-50: #ffffff;
+  --color-parchment-100: #f4f4f4;
+  --color-parchment-200: #e4e4e4;
+  --color-parchment-300: #c9c9c9;
 
-  --color-ink-300: #a8977a;
-  --color-ink-400: #7c6b4e;
-  --color-ink-500: #5c4d34;
-  --color-ink-600: #463a26;
-  --color-ink-700: #332a1b;
-  --color-ink-900: #241d12;
+  --color-ink-300: #a1a1a1;
+  --color-ink-400: #737373;
+  --color-ink-500: #525252;
+  --color-ink-600: #333333;
+  --color-ink-700: #1a1a1a;
+  --color-ink-900: #000000;
 
-  --color-seal: #7a2e2e;
-  --color-seal-dim: #a8564f;
-  --color-moss: #4c5a3a;
-  --color-moss-dim: #7c8f63;
+  --color-seal: #000000;
+  --color-seal-dim: #808080;
+  --color-moss: #1a1a1a;
+  --color-moss-dim: #1a1a1a;
+
 
   --font-heading: "Cinzel", "Times New Roman", serif;
   --font-serif: "EB Garamond", Georgia, "Times New Roman", serif;
@@ -28,7 +32,7 @@
   background-color: var(--color-parchment-100);
   background-image:
     radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 255, 255, 0.55) 0%, transparent 65%),
-    radial-gradient(ellipse 120% 80% at 50% 100%, rgba(36, 29, 18, 0.14) 0%, transparent 70%);
+    radial-gradient(ellipse 120% 80% at 50% 100%, rgba(0, 0, 0, 0.12) 0%, transparent 70%);
 }
 
 /* Storybook-page panel: a double rule like a scroll or book-plate border. */
@@ -39,11 +43,20 @@
   background-color: var(--color-parchment-50);
   box-shadow:
     0 0 0 1px var(--color-parchment-300) inset,
-    0 2px 8px rgba(36, 29, 18, 0.18);
+    0 2px 8px rgba(0, 0, 0, 0.16);
 }
 
 /* A small ornamental rule to replace plain horizontal borders: a double
    line with a centered mark sitting on top of it. */
+/* The way forward, in monochrome: a filled ink panel. With the amber accent
+   gone, the primary action can no longer be told apart by hue, so it is told
+   apart by weight — the only solid black button on the page. */
+@utility fantasy-panel-inverse {
+  border-color: var(--color-ink-900);
+  background-color: var(--color-ink-700);
+  color: var(--color-parchment-50);
+}
+
 @utility fantasy-divider {
   position: relative;
   border-top: 2px double var(--color-ink-400);

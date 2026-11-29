@@ -16,7 +16,7 @@ function PartyPanel({ party }) {
                 <img
                   src={`${import.meta.env.BASE_URL}${power.image}`}
                   alt=""
-                  className="block h-12 w-12 shrink-0 object-cover border-2 border-ink-400 bg-parchment-200 sm:h-auto sm:w-full sm:mb-2 sm:aspect-square"
+                  className="block h-12 w-12 shrink-0 object-cover border-2 border-ink-400 bg-parchment-200 grayscale sm:h-auto sm:w-full sm:mb-2 sm:aspect-square"
                 />
               )}
               <div className="min-w-0 flex-1 space-y-1">

@@ -4,6 +4,19 @@ All notable changes to this project are logged here.
 
 ## [Unreleased]
 
+### Black and White
+- The whole app is now monochrome: every `@theme` token in `src/index.css` is a
+neutral grey, so `parchment` reads as paper (`#ffffff`–`#c9c9c9`) and `ink` as
+type (`#a1a1a1`–`#000000`). The page background, panel shadow and vignette lost
+their warm browns with them.
+- The amber primary buttons had no monochrome equivalent that read as primary,
+so they became `fantasy-panel-inverse` — a filled ink panel with paper text.
+Weight, not hue, now marks the way forward.
+- The illustrations (marching order, hero portraits, monsters) carry a
+`grayscale` filter, so the pictures belong to the same black-and-white page.
+- The damaged-health bar reads as mid grey and the healthy one as black, which
+keeps the party's condition legible without colour.
+
 ### Watch a Run
 - The demonstration now plays the whole procedure, not only the rooms: a
 wandering-monster check (one d6, a 1 brings a `Wandering Goblin`) after every

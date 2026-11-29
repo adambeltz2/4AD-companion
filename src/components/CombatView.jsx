@@ -83,7 +83,7 @@ function CombatView({ party, encounter, onPartyChange, onEncounterChange, onReso
                 <img
                   src={`${import.meta.env.BASE_URL}${e.image}`}
                   alt=""
-                  className="h-14 w-14 shrink-0 border border-ink-400 object-cover"
+                  className="h-14 w-14 shrink-0 border border-ink-400 object-cover grayscale"
                 />
               )}
               <div>

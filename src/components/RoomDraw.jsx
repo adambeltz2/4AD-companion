@@ -40,7 +40,7 @@ function RoomDraw({ onRoomDrawn }) {
           <button
             type="button"
             onClick={enter}
-            className="px-4 py-2 fantasy-panel font-heading tracking-wide text-sm text-amber-700 !border-amber-600 hover:bg-parchment-200"
+            className="px-4 py-2 fantasy-panel fantasy-panel-inverse font-heading tracking-wide text-sm hover:brightness-125"
           >
             Enter the Room
           </button>

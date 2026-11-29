@@ -49,7 +49,7 @@ See `backlog.md` for the live prioritized list and `CHANGELOG.md` for history �
 
 ## 5. Technology Stack & Environment Rules
 - **Primary Ecosystem:** React + Vite, client-side only — no backend or database.
-- **Styling:** Tailwind CSS 4 — aged-parchment, double-bordered "fantasy-panel" aesthetic (`src/index.css`), Cinzel (headings) + EB Garamond (body).
+- **Styling:** Tailwind CSS 4 — black-and-white ink-on-paper, double-bordered "fantasy-panel" aesthetic (`src/index.css`), Cinzel (headings) + EB Garamond (body). The `@theme` tokens are neutral greys only (`parchment` = paper, `ink` = type); there is no hue anywhere, illustrations carry a `grayscale` filter, and the primary action is distinguished by weight (`fantasy-panel-inverse`, filled ink) rather than colour. Adding a coloured token breaks the scheme.
 - **Data Storage:** component state in `App.jsx`, mirrored to `localStorage` under one versioned key by `src/utils/storage.js` — phase, party (hit points and the Wizard's charges), rooms explored, the current narration/guide note, and any live encounter (`{ enemies, state }`, also held in `App.jsx` so a fight survives a reload). Every change rewrites the record; an unstarted run is never saved and a wipe-restart clears it. Restored runs resume without the primer.
 - **Infrastructure:** static hosting only (GitHub Pages). No servers, containers, or cloud infra.
 - **Dependencies:** don't add a new one unless the runtime truly lacks the capability.
