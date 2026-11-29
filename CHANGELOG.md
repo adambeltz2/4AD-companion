@@ -4,6 +4,13 @@ All notable changes to this project are logged here.
 
 ## [Unreleased]
 
+### Solo Only
+- Stated the mode outright instead of leaving it implied. `INTRO_BASICS_INTRO`
+  now says one person plays all four heroes and that solo is the only way the
+  app is meant to be used; README and `CLAUDE.md` describe the game as a solo
+  RPG and record that co-op, per-player hand-off and copy addressed to several
+  players are out of scope.
+
 ### The Basics, Numbered
 - Rewrote the primer as a tutorial with a spine instead of an essay. It now
   opens with `INTRO_BASICS`: the six steps of one expedition in the order they
@@ -15,7 +22,8 @@ All notable changes to this project are logged here.
   advancement, magic beyond the four class powers, the book's own tables), so
   the app stops claiming to cover the game.
 - Cut the primer material that explained more than the basics: the essay on why
-  the classes complement each other, the co-op variations, the statement that
+  the classes complement each other, the co-op variations (the app is solo
+  only), the statement that
   no character creation exists "on purpose", and the separate four-step loop
   section that the six basics now supersede. The four classes keep one line
   each — name, hit points, power — because those are what the run uses.

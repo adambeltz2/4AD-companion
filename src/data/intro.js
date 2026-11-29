@@ -10,7 +10,7 @@
  * scope, and the primer says so rather than teaching a little of everything.
  */
 export const INTRO_BASICS_INTRO =
-  'Six steps are the whole game at this level, in the order you perform them. Everything else in this app supports one of them.'
+  'Six steps are the whole game at this level, in the order you perform them. You play all four heroes yourself — solo is the only way this app is meant to be used — and everything else here supports one of those six steps.'
 
 export const INTRO_BASICS = [
   {

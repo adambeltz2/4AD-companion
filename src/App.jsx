@@ -193,7 +193,7 @@ function App() {
           Four Against Darkness
         </h1>
         <p className="mt-0.5 sm:mt-1 text-sm sm:text-base italic text-ink-500">
-          A Web Companion for the Tabletop Adventure
+          A Solo Web Companion for the Tabletop Adventure
         </p>
         <div className="fantasy-divider mt-3 sm:mt-5 max-w-md mx-auto hidden sm:block" role="presentation">
           <span className="fantasy-divider-mark">⚜</span>

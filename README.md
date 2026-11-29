@@ -1,11 +1,15 @@
 # Four Against Darkness — Web Tutorial System
 
 A lightweight, purely client-side web app that acts as an interactive
-companion to the solo/co-op tabletop RPG **Four Against Darkness**. It
+companion to the solo tabletop RPG **Four Against Darkness**. It
 pits a preset party of four against a procedural dungeon: every room is
 decided by a real d6 roll, and fights are resolved one real attack roll at
 a time — not a scripted "choose your own adventure" branch. It's a
 companion to the rulebook, not a replacement for it.
+
+**Solo only.** One person runs all four heroes, which is the way the game is
+usually learned. The app has no mode for splitting the party between players,
+and the tutorial is written for a single person at the table.
 
 Built for personal use, runs entirely in the browser (no backend/database).
 
@@ -20,8 +24,8 @@ why the Warrior soaks enemy attacks, and which result belongs on your sheet.
 
 The primer opens with the six basics, numbered in the order you perform them —
 roll for the room, resolve what you find, fight in turn order, write the damage
-down, move on, leave through the exit — and says plainly that the tutorial
-stops there: character creation, gold, advancement, extra magic and the book's
+down, move on, leave through the exit — states that you play all four heroes
+yourself, and says plainly that the tutorial stops there: character creation, gold, advancement, extra magic and the book's
 own tables belong to the book.
 If you have not played a run before, **Watch a run** plays one end to end so
 you can see the loop and its two endings before taking a turn yourself.
