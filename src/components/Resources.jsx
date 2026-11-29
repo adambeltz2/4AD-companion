@@ -1,4 +1,5 @@
 import GuideNote from './GuideNote.jsx'
+import { BASIC } from '../data/intro.js'
 
 const PRINT_BUTTON =
   'px-4 py-2 fantasy-panel fantasy-panel-inverse font-heading tracking-wide text-sm hover:brightness-125'
@@ -49,7 +50,7 @@ function Resources({ onPrint, onClose }) {
         </div>
       </section>
 
-      <GuideNote title="Why paper, when this page does the arithmetic">
+      <GuideNote title="Why paper, when this page does the arithmetic" basic={BASIC.RECORD}>
         Writing damage down by hand is the habit the app is trying to build: a run is only real once the numbers are on
         a sheet you can hand to the next player. The app can be closed; the sheet is what the next expedition starts
         from.

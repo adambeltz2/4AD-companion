@@ -4,6 +4,22 @@ All notable changes to this project are logged here.
 
 ## [Unreleased]
 
+### Numbered Teaching Notes
+- Every "Rule behind it" callout now says which of the primer's six basics it
+  is teaching, as a boxed numeral plus that step's own title: `GuideNote` takes
+  `basic` and reads the wording from `INTRO_BASICS`, so the label cannot drift
+  from the primer. `BASIC` in `src/data/intro.js` names the six steps so call
+  sites say `BASIC.FIGHT` rather than a bare 3.
+- Room notes carry their own step in `ROOM_TABLE` (`basic`): empty, locked door
+  and sleeping beast are step 2, the ambush hands straight to combat so it is
+  step 3, and treasure and trap are step 4 because their point is what reaches
+  the sheet. `basicForNote` maps a note's text back to its step, which is how a
+  resumed run still labels itself — the save record keeps only the note text,
+  so there is no second field to fall out of sync.
+- Labelled the rest to match: draw screen 1, combat 3, party marching order 2,
+  printables 4, wandering check 5, exit and the ending 6 (including a wipe,
+  which ends the expedition rather than a step in it).
+
 ### Solo Only
 - Stated the mode outright instead of leaving it implied. `INTRO_BASICS_INTRO`
   now says one person plays all four heroes and that solo is the only way the

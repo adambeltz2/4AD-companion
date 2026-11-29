@@ -9,7 +9,8 @@ import SimulatedRun from './components/SimulatedRun.jsx'
 import Resources from './components/Resources.jsx'
 import PrintSheets from './components/PrintSheets.jsx'
 import { createStartingParty } from './data/classes.js'
-import { SNEAK_GUIDE } from './data/rooms.js'
+import { basicForNote, SNEAK_GUIDE } from './data/rooms.js'
+import { BASIC } from './data/intro.js'
 import { goblinAmbushEncounter, sleepingGoblinEncounter } from './data/monsters.js'
 import { resolveSimpleRoom, resolveSneakPast } from './engine/rooms.js'
 import { createEncounterState, isLiving, isPartyDefeated } from './engine/combat.js'
@@ -260,7 +261,7 @@ function App() {
           {phase === PHASES.ROOM_RESULT && (
             <div className="fantasy-panel p-5 space-y-4">
               <p className="leading-relaxed">{narration}</p>
-              {guide && <GuideNote>{guide}</GuideNote>}
+              {guide && <GuideNote basic={basicForNote(guide)}>{guide}</GuideNote>}
               <div className="flex justify-center">
                 <button
                   type="button"
@@ -279,7 +280,7 @@ function App() {
                 A lone goblin dozes against the far wall, unaware you're there. You could slip past, or strike while it
                 sleeps.
               </p>
-              {guide && <GuideNote>{guide}</GuideNote>}
+              {guide && <GuideNote basic={basicForNote(guide)}>{guide}</GuideNote>}
               <div className="flex justify-center gap-3">
                 <button
                   type="button"
@@ -316,7 +317,7 @@ function App() {
               <p className="text-ink-600">
                 Four Against Darkness is unforgiving that way — but every defeat is a lesson for the next attempt.
               </p>
-              <GuideNote>
+              <GuideNote basic={BASIC.EXIT}>
                 A wipe ends the run, not the campaign — a fallen party is simply the end of that expedition. Note what
                 killed you; the next party is how you spend the lesson.
               </GuideNote>

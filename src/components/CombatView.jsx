@@ -6,6 +6,7 @@ import {
   resolveHeroHeal,
 } from '../engine/combat.js'
 import GuideNote from './GuideNote.jsx'
+import { BASIC } from '../data/intro.js'
 
 function actionLabel(hero, isFirstAction) {
   if (hero.cls === 'Rogue' && isFirstAction) return 'Strike from the Shadows'
@@ -105,7 +106,9 @@ function CombatView({ party, encounter, onPartyChange, onEncounterChange, onReso
         ))}
       </div>
 
-      {actor && <GuideNote>{guideFor(actor, isFirstAction, canHeal)}</GuideNote>}
+      {actor && (
+        <GuideNote basic={BASIC.FIGHT}>{guideFor(actor, isFirstAction, canHeal)}</GuideNote>
+      )}
 
       {actor?.kind === 'hero' && (
         <div className="flex justify-center items-center gap-3 flex-wrap">

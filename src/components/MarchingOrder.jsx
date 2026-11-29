@@ -1,4 +1,5 @@
 import GuideNote from './GuideNote.jsx'
+import { BASIC } from '../data/intro.js'
 
 const ORDER = [
   { name: 'Vex', role: 'Rogue', duty: 'Scouting ahead of the party' },
@@ -35,7 +36,7 @@ function MarchingOrder() {
           </li>
         ))}
       </ol>
-      <GuideNote>
+      <GuideNote basic={BASIC.RESOLVE}>
         Marching order is a live decision at the table, not a formality — whoever walks first meets the room first.
         Vex scouts so the party is rarely surprised, Thane holds the fighting rank, which is exactly what lets Shield
         Wall protect everyone behind him, and Orin stays at the back because four hit points do not belong in a

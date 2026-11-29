@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ROOM_TABLE } from '../data/rooms.js'
+import { BASIC } from '../data/intro.js'
 import { rollD6 } from '../utils/dice.js'
 import GuideNote from './GuideNote.jsx'
 
@@ -46,7 +47,7 @@ function RoomDraw({ onRoomDrawn }) {
           </button>
         </div>
       )}
-      <GuideNote title="The habit being taught">
+      <GuideNote title="The habit being taught" basic={BASIC.ROOM}>
         You never pick your next room — you roll one d6 and read the row. This table is six simplified entries written
         for practice, not the book's own: at your table, roll on the book's table and use this one to rehearse the
         rhythm, which is always roll once, read the row, accept what it says.

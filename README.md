@@ -21,6 +21,8 @@ copy of Four Against Darkness — not in place of it. Every screen carries a
 short "Rule behind it" note explaining what the step is teaching: why the
 room is rolled rather than chosen, when a class power replaces a dice roll,
 why the Warrior soaks enemy attacks, and which result belongs on your sheet.
+Each note is stamped with the number of the primer basic it belongs to, so the
+screen in front of you says which of the six steps you are practising.
 
 The primer opens with the six basics, numbered in the order you perform them —
 roll for the room, resolve what you find, fight in turn order, write the damage

@@ -9,6 +9,20 @@
  * gold, advancement, spell lists, the book's tables) is deliberately out of
  * scope, and the primer says so rather than teaching a little of everything.
  */
+/**
+ * The six basics by name. Every teaching note in the run is stamped with one
+ * of these, so a learner can see which step the screen in front of them is
+ * practising. Name the step rather than writing its number at the call site.
+ */
+export const BASIC = {
+  ROOM: 1,
+  RESOLVE: 2,
+  FIGHT: 3,
+  RECORD: 4,
+  MOVE: 5,
+  EXIT: 6,
+}
+
 export const INTRO_BASICS_INTRO =
   'Six steps are the whole game at this level, in the order you perform them. You play all four heroes yourself — solo is the only way this app is meant to be used — and everything else here supports one of those six steps.'
 

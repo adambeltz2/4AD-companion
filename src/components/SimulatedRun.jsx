@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { EXIT_CHECKLIST, EXIT_GUIDE, WANDERING_GUIDE } from '../data/rooms.js'
+import { BASIC } from '../data/intro.js'
 import { simulateRun } from '../engine/simulate.js'
 import GuideNote from './GuideNote.jsx'
 
@@ -79,7 +80,7 @@ function SimulatedRun({ onClose }) {
               <p className="leading-relaxed">{step.narration}</p>
               {step.decision && <p className="text-sm italic text-ink-500">{step.decision}</p>}
               {step.fight && <FightLog fight={step.fight} />}
-              <GuideNote>{step.room.teaches}</GuideNote>
+              <GuideNote basic={step.room.basic}>{step.room.teaches}</GuideNote>
             </section>
           ) : (
             <section key={`travel-${i}`} className="space-y-2 border-t border-ink-300/60 pt-3">
@@ -88,7 +89,11 @@ function SimulatedRun({ onClose }) {
               </h3>
               <p className="leading-relaxed">{step.narration}</p>
               {step.fight && <FightLog fight={step.fight} />}
-              {i === firstTravel && <GuideNote title="Where this roll comes from">{WANDERING_GUIDE}</GuideNote>}
+              {i === firstTravel && (
+                <GuideNote title="Where this roll comes from" basic={BASIC.MOVE}>
+                  {WANDERING_GUIDE}
+                </GuideNote>
+              )}
             </section>
           ),
         )}
@@ -109,7 +114,9 @@ function SimulatedRun({ onClose }) {
               {attempt.fight && <FightLog fight={attempt.fight} />}
             </div>
           ))}
-          <GuideNote title="What leaving actually takes">{EXIT_GUIDE}</GuideNote>
+          <GuideNote title="What leaving actually takes" basic={BASIC.EXIT}>
+            {EXIT_GUIDE}
+          </GuideNote>
           <div className="border-l-4 border-ink-400/50 bg-parchment-100 px-4 py-3 space-y-1">
             <p className="font-heading text-xs tracking-widest uppercase text-moss">Before you close the book</p>
             <ul className="list-disc pl-5 space-y-1 marker:text-ink-400">
@@ -134,7 +141,7 @@ function SimulatedRun({ onClose }) {
             </div>
           ))}
         </dl>
-        <GuideNote title="What the ending is teaching">
+        <GuideNote title="What the ending is teaching" basic={BASIC.EXIT}>
           A run does not stop at a set number of rooms — it stops when the party is wiped, or when you decide the
           expedition has taken enough and find your way out. Watching one end is the cheapest way to learn where that
           line sits: count the hit points you have left before you open the next door.

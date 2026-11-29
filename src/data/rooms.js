@@ -1,6 +1,9 @@
+import { BASIC } from './intro.js'
+
 export const ROOM_TABLE = [
   {
     roll: 1,
+    basic: BASIC.RESOLVE,
     type: 'empty',
     label: 'Empty chamber',
     detail: 'Dust and silence — nothing here.',
@@ -9,6 +12,7 @@ export const ROOM_TABLE = [
   },
   {
     roll: 2,
+    basic: BASIC.RESOLVE,
     type: 'locked_door',
     label: 'Locked door',
     detail: "A rogue's trade: pick it or leave it shut.",
@@ -17,6 +21,7 @@ export const ROOM_TABLE = [
   },
   {
     roll: 3,
+    basic: BASIC.RESOLVE,
     type: 'sleeping_beast',
     label: 'Sleeping beast',
     detail: 'A lone goblin dozes in the corner.',
@@ -25,6 +30,7 @@ export const ROOM_TABLE = [
   },
   {
     roll: 4,
+    basic: BASIC.FIGHT,
     type: 'ambush',
     label: 'Goblin ambush',
     detail: 'Two goblins spring from the shadows.',
@@ -33,6 +39,7 @@ export const ROOM_TABLE = [
   },
   {
     roll: 5,
+    basic: BASIC.RECORD,
     type: 'treasure',
     label: 'Treasure alcove',
     detail: 'Gold glints in the torchlight — no danger here.',
@@ -41,6 +48,7 @@ export const ROOM_TABLE = [
   },
   {
     roll: 6,
+    basic: BASIC.RECORD,
     type: 'trap',
     label: 'Trapped corridor',
     detail: 'The floor tiles look... off.',
@@ -67,4 +75,19 @@ export const SNEAK_GUIDE =
 
 export function findRoom(roll) {
   return ROOM_TABLE.find((r) => r.roll === roll)
+}
+
+/**
+ * Which basic a piece of teaching copy belongs to, looked up from the copy
+ * itself. The live run keeps only the note's text in state and in the save
+ * record, so this is what lets a resumed session still label its note with the
+ * right step without a second stored field to fall out of sync.
+ */
+export function basicForNote(note) {
+  const room = ROOM_TABLE.find((r) => r.teaches === note)
+  if (room) return room.basic
+  if (note === SNEAK_GUIDE) return BASIC.RESOLVE
+  if (note === WANDERING_GUIDE) return BASIC.MOVE
+  if (note === EXIT_GUIDE) return BASIC.EXIT
+  return null
 }
